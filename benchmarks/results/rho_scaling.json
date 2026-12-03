@@ -1,0 +1,84 @@
+{
+  "rows": [
+    {
+      "name": "practice-10",
+      "order_bits": 11,
+      "n": 1093,
+      "sqrt_n": 33.06055050963308,
+      "rho_median_steps": 91.5,
+      "rho_mean_steps": 96.9,
+      "rho_steps_over_sqrt_n": 2.7676490133864835,
+      "dp_workers": 7,
+      "dp_stored_points": 6,
+      "dp_theta_bits": 3,
+      "trials": 60
+    },
+    {
+      "name": "practice-12",
+      "order_bits": 13,
+      "n": 4243,
+      "sqrt_n": 65.13831437794502,
+      "rho_median_steps": 196.5,
+      "rho_mean_steps": 212.55,
+      "rho_steps_over_sqrt_n": 3.0166577363342446,
+      "dp_workers": 8,
+      "dp_stored_points": 4,
+      "dp_theta_bits": 4,
+      "trials": 60
+    },
+    {
+      "name": "practice-14",
+      "order_bits": 15,
+      "n": 16693,
+      "sqrt_n": 129.20139318134306,
+      "rho_median_steps": 381.0,
+      "rho_mean_steps": 406.5,
+      "rho_steps_over_sqrt_n": 2.9488846104410054,
+      "dp_workers": 8,
+      "dp_stored_points": 7,
+      "dp_theta_bits": 5,
+      "trials": 60
+    },
+    {
+      "name": "practice-16",
+      "order_bits": 16,
+      "n": 65173,
+      "sqrt_n": 255.29003114105336,
+      "rho_median_steps": 795.0,
+      "rho_mean_steps": 829.2,
+      "rho_steps_over_sqrt_n": 3.114105147179621,
+      "dp_workers": 11,
+      "dp_stored_points": 10,
+      "dp_theta_bits": 5,
+      "trials": 60
+    },
+    {
+      "name": "practice-18",
+      "order_bits": 19,
+      "n": 262567,
+      "sqrt_n": 512.4129194311947,
+      "rho_median_steps": 1528.5,
+      "rho_mean_steps": 1762.7,
+      "rho_steps_over_sqrt_n": 2.9829458665810287,
+      "dp_workers": 10,
+      "dp_stored_points": 9,
+      "dp_theta_bits": 6,
+      "trials": 60
+    },
+    {
+      "name": "practice-20",
+      "order_bits": 21,
+      "n": 1050337,
+      "sqrt_n": 1024.8595025660834,
+      "rho_median_steps": 3294.0,
+      "rho_mean_steps": 3426.6,
+      "rho_steps_over_sqrt_n": 3.2140990952929194,
+      "dp_workers": 17,
+      "dp_stored_points": 15,
+      "dp_theta_bits": 7,
+      "trials": 60
+    }
+  ],
+  "median_constant": 2.999801801457637,
+  "theory_constant": 1.2533141373155001
+}

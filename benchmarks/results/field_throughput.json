@@ -1,0 +1,8 @@
+{
+  "secp256k1": {
+    "point_add_per_sec": 30485.160839874403,
+    "point_double_per_sec": 24413.09558471378,
+    "scalar_mult_per_sec": 60.066670839117535,
+    "group_op_per_sec": 27449.12821229409
+  }
+}

@@ -78,7 +78,7 @@ def estimate(
 def report(order: int, label: str = "") -> str:
     """Return a short multi-line human report for several hardware scenarios."""
     scenarios = [
-        ("one of our CPU cores (pure Python, ~1e4 op/s)", 1, 1e4),
+        ("one of our CPU cores (pure Python, measured ~2.7e4 op/s)", 1, 2.7e4),
         ("one optimised CPU core (~1e7 op/s)", 1, 1e7),
         ("a 128-core server (~1e7 op/s/core)", 128, 1e7),
         ("a hypothetical 1,000,000-GPU swarm (~1e9 op/s each)", 1_000_000, 1e9),

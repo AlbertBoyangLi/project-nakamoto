@@ -11,7 +11,7 @@ security) — using only classical computation and our own software.
 [![CI](https://github.com/OWNER/project-nakamoto/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/project-nakamoto/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![Dependencies](https://img.shields.io/badge/runtime%20deps-none-brightgreen)
-![Tests](https://img.shields.io/badge/tests-48%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-58%20passing-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-black)
 ![Status](https://img.shields.io/badge/phase-1%20structural%20analysis-orange)
 
@@ -62,6 +62,9 @@ python -m nakamoto analyze secp256k1
 
 # Prove the attacks work — solve a small textbook curve instantly
 python -m nakamoto solve --demo
+
+# Solve a real instance in the challenge's own curve family (y² = x³ + 7)
+python -m nakamoto solve practice-18 --method dp
 ```
 
 Example output:
@@ -84,19 +87,29 @@ project-nakamoto/
 │   │   ├── field.py         #     F_p arithmetic, inverse, Tonelli–Shanks
 │   │   ├── curve.py         #     short-Weierstrass group law
 │   │   └── params.py        #     load curves/targets from data/
-│   ├── attacks/             #   generic ECDLP attacks
+│   ├── ec/
+│   │   └── montgomery.py     #     fast-reduction reference for the compiled core
+│   ├── attacks/             #   ECDLP attacks
 │   │   ├── baby_step_giant_step.py
 │   │   ├── pollard_rho.py
-│   │   └── pohlig_hellman.py
+│   │   ├── pohlig_hellman.py
+│   │   └── distinguished_points.py   # van Oorschot–Wiener parallel search
 │   ├── analysis/            #   feasibility, factoring & structural screening
 │   │   ├── feasibility.py   #     cost model (operations -> years)
 │   │   ├── factoring.py     #     Miller–Rabin, rho/Brent, p−1, factorize
 │   │   └── structure.py     #     anomalous / supersingular / embedding degree
 │   └── cli.py               #   `python -m nakamoto ...`
 ├── data/                    # challenge parameters as JSON (source of truth)
+│   └── practice/            #   auto-generated small curves (known d) for demos
 ├── tests/                   # pytest suite (small curves, known answers)
-├── scripts/                 # standalone validators & estimators
+├── scripts/                 # validators, estimators, practice-curve generator
+├── benchmarks/              # scaling & throughput harness + results
 ├── docs/                    # challenge, math, approach, feasibility, dev log
+│   ├── architecture.md      #   system + attack-pipeline diagrams (Mermaid)
+│   ├── benchmarks.md        #   measured √n law + throughput
+│   ├── resources.md         #   hardware, tooling & honest budget
+│   ├── acceleration.md      #   fast-arithmetic & hardware roadmap
+│   ├── img/                 #   generated charts
 │   └── devlog/              #   the day-by-day trail
 └── .github/workflows/       # CI
 ```
@@ -124,8 +137,23 @@ Full write-up: [`docs/approach.md`](docs/approach.md).
 | [`docs/challenge.md`](docs/challenge.md) | The K1 statement and the exact parameters |
 | [`docs/mathematics.md`](docs/mathematics.md) | ECC, the group law, and why ECDLP is hard |
 | [`docs/approach.md`](docs/approach.md) | Phased methodology and the software stack |
+| [`docs/architecture.md`](docs/architecture.md) | System + attack-pipeline diagrams (Mermaid) |
 | [`docs/feasibility.md`](docs/feasibility.md) | The honest cost in operations and years |
+| [`docs/benchmarks.md`](docs/benchmarks.md) | Measured √n scaling law and throughput |
+| [`docs/resources.md`](docs/resources.md) | Hardware, tooling and an honest budget |
+| [`docs/acceleration.md`](docs/acceleration.md) | Fast-arithmetic and hardware roadmap |
 | [`docs/devlog/`](docs/devlog/) | The running build log |
+
+## Measured: the attack cost scales as √n
+
+The collision search was run on prime-order practice curves across ten
+doublings of the group size; the median group operations to a solution track
+`√n` with a flat constant (~3.0). This is the empirical backbone of the
+feasibility verdict.
+
+![rho scaling](docs/img/rho_scaling.png)
+
+Full numbers and reproduction in [`docs/benchmarks.md`](docs/benchmarks.md).
 
 ## Running the tests
 
@@ -134,17 +162,20 @@ pip install pytest        # the only dev-time dependency
 pytest -q
 ```
 
-All 38 tests exercise field arithmetic, the group law (identity, inverses,
-associativity, scalar-mult vs. repeated addition, order checks) and each
-attack against known discrete logs.
+All 58 tests exercise field and Montgomery arithmetic, the group law
+(identity, inverses, associativity, scalar-mult vs. repeated addition, order
+checks), factoring/primality, the structural screen, and each attack —
+including the distinguished-points engine — against known discrete logs.
 
 ## Roadmap
 
 - [x] **Phase 0** — correct dependency-free core, validators, cost model, tests
-- [x] **Phase 1 (in progress)** — structural screening shipped; secp256k1
-      confirmed structurally clean (prime order, not anomalous/supersingular,
-      huge embedding degree). qsecp1024k1 narrowed to an isolated `G`
-      transcription error (`p`, `b`, `n`, `Q` all validate)
+- [x] **Phase 1 (in progress)** — structural screening + scaling engine
+      shipped. secp256k1 confirmed structurally clean (prime order, not
+      anomalous/supersingular, huge embedding degree). qsecp1024k1 narrowed to
+      an isolated `G` transcription error (`p`, `b`, `n`, `Q` all validate).
+      van Oorschot–Wiener distinguished-points engine solves real instances;
+      `√n` cost law confirmed by benchmark
 - [ ] **Phase 2** — compiled Pollard's-rho core; parallel distinguished-points
       search; GPU inner loop (only if Phase 1 finds structure)
 - [ ] **Phase 3** — reproducible final report and security statement per curve

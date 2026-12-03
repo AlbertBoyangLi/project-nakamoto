@@ -3,7 +3,7 @@
 All notable changes to Project Nakamoto are recorded here. The format is
 loosely based on [Keep a Changelog](https://keepachangelog.com/).
 
-## [0.2.0] — 2026-12-03 — Phase 1: Structural analysis
+## [0.2.0] — 2026-12-03 — Phase 1: Structural analysis + scaling engine
 
 ### Added
 - `nakamoto/analysis/factoring.py`: Miller–Rabin primality, trial division,
@@ -11,9 +11,26 @@ loosely based on [Keep a Changelog](https://keepachangelog.com/).
 - `nakamoto/analysis/structure.py`: trace of Frobenius, Hasse check, order
   primality/factorization, and anomalous / supersingular / embedding-degree
   screening with a single `analyze()` verdict.
-- CLI `analyze` subcommand.
-- 10 new tests (factoring + structure), suite now at 48.
+- `nakamoto/attacks/distinguished_points.py`: van Oorschot–Wiener parallel
+  collision search (distinguished points) — a correct single-process engine
+  that recovers real logs.
+- `nakamoto/ec/montgomery.py`: Montgomery-reduction reference, test-locked to
+  ordinary modular arithmetic on both challenge fields.
+- `scripts/gen_practice_curves.py` + `data/practice/`: auto-generated
+  prime-order `y²=x³+7` curves (with known `d`) for demos and benchmarks.
+- `benchmarks/`: `bench_rho_scaling.py`, `bench_field.py`, `plot_scaling.py`
+  with committed results and a scaling chart (`docs/img/rho_scaling.png`).
+- Docs: `architecture.md` (Mermaid diagrams), `benchmarks.md`, `resources.md`
+  (hardware + budget), `acceleration.md` (fast-arithmetic roadmap).
+- CLI: `analyze` subcommand; `solve --method dp` and `--method rho`;
+  `list --practice`.
+- 20 new tests (factoring, structure, Montgomery, distinguished points), suite
+  now at **58**.
 - Dev log 0002 (Day 1).
+
+### Measured
+- Collision-search cost confirmed `∝ √n` (flat ratio ≈3.0 across 2^11…2^21).
+- Pure-Python throughput ≈27,000 group ops/s/core on secp256k1.
 
 ### Findings
 - secp256k1: order confirmed prime; not anomalous; not supersingular;

@@ -98,15 +98,97 @@ qsecp1024k1 is **provisional** until `G` is corrected and
 green. A consistent-looking order does not prove the published curve is the
 one the challenge intends.
 
-## Next (Day 2)
+## Scaling the attack: the distinguished-points engine
 
-1. Correct `Gx`/`Gy` for qsecp1024k1 from source; make
+Phase 0 shipped single-walk Pollard's rho, which parallelises poorly. Day 1
+adds the method that actually scales: **van Oorschot–Wiener parallel collision
+search with distinguished points** (`nakamoto/attacks/distinguished_points.py`).
+
+Each logical worker runs a deterministic pseudo-random walk tracking
+`X = aP + bQ`, and reports only *distinguished* points (x-coordinate with `θ`
+low bits zero) to a central store. Two walks that ever meet thereafter share a
+trail and collide at a distinguished point; the collision yields
+`d = (a₁−a₂)(b₂−b₁)⁻¹ mod n`. Storage is ≈ `θ·√n`, and the engine gives
+near-linear speed-up across workers with negligible communication — the design
+every record attempt uses. The module here is a correct single-process
+simulation that actually recovers logs and is the executable spec for the
+planned compiled `nakamoto-dp` server. See [architecture](../architecture.md)
+for the full pipeline and sequence diagrams.
+
+## Practice curves and an end-to-end solve
+
+To exercise the engine on real instances we generate Koblitz-family practice
+curves — the *same* `y² = x³ + 7` as the challenge — over small primes where
+the order can be counted exactly and is chosen prime
+(`scripts/gen_practice_curves.py` → `data/practice/`). Each ships with a known
+`d` so solvers are validated end to end. We now solve ECDLP for real:
+
+```
+$ python -m nakamoto solve practice-18 --method dp
+Recovered d = 219951
+  steps=526  workers=5  stored_points=4  collisions=1
+```
+
+Both rho and the DP engine recover the planted secret on every practice curve
+(orders 2^11…2^21), in the challenge's own curve family.
+
+## Benchmarks: the √n law, measured
+
+`benchmarks/bench_rho_scaling.py` runs 60 random targets per curve and records
+median group operations to a solution:
+
+| Curve | Order | Median steps | steps/√n |
+|---|---|---|---|
+| practice-10 | 2^11 | 92 | 2.77 |
+| practice-14 | 2^15 | 381 | 2.95 |
+| practice-18 | 2^19 | 1528 | 2.98 |
+| practice-20 | 2^21 | 3294 | 3.21 |
+
+The ratio is **flat at ≈3.0 across ten doublings** — the `√n` law confirmed on
+real runs (chart: `docs/img/rho_scaling.png`). Raw single-core throughput is
+**~27,000 group ops/s** in pure Python (`bench_field.py`), the baseline the
+feasibility model and the future compiled core are calibrated against.
+
+## Fast-arithmetic reference
+
+`nakamoto/ec/montgomery.py` adds a test-locked Montgomery-reduction reference
+(validated bit-for-bit against ordinary mod arithmetic on the secp256k1 and
+qsecp1024k1 fields) so the planned Rust/CUDA engine has an exact spec. The full
+tiered plan — Montgomery, batched inversion, negation map, GPU/FPGA — is in
+[acceleration.md](../acceleration.md).
+
+## Resources & budget
+
+The cost question is now documented honestly in [resources.md](../resources.md).
+In short: the public prime-field ECDLP record is **112–113 bit** (2009, a
+200+ PS3 cluster, ~$10⁴ of compute). secp256k1 needs `2^128` work — a factor of
+~10²¹ beyond that record, ~**$10²⁵** of GPU time, ~10²² GPUs to finish in a
+year against a world total of ~10⁹. qsecp1024k1 is beyond physics. The
+productive budget — validation, analysis, engine dev, record-adjacent
+benchmarking — is **low thousands of dollars** plus engineering time. The
+project's real deliverable is a reproducible verdict, and for a well-formed
+curve that verdict is proven infeasibility, produced by the cheap Phase-1
+checks rather than a doomed purchase.
+
+## Day 1 tally
+
+- +5 modules (`distinguished_points`, `factoring`, `structure`, `montgomery`,
+  practice-curve generator), +4 benchmark/plot scripts, +4 docs
+  (architecture, benchmarks, resources, acceleration), 1 chart.
+- Tests: **58 green** (was 38) — DP, Montgomery, factoring, structure all
+  covered.
+- Real solves on the challenge curve family at orders up to 2^21.
+
+## Backlog (not yet scheduled)
+
+1. **qsecp1024k1 generator fix** — re-key `Gx`/`Gy` from source; make
    `verify_points.py qsecp1024k1 --check-order` pass (first real 1024-bit
-   `n·G` computation — a stress test of the arithmetic).
-2. Once `G` is valid, re-run `analyze` as a *verified* result and, if the
-   order is prime, record part 2's infeasibility with the same rigor as part 1.
-3. Add an ECM pass to `factoring` so that, for any future composite order, we
-   can pull mid-size factors that trial division and `p−1` miss.
-4. Start the Phase-2 engineering spike: a compiled Pollard's-rho inner loop
-   with Montgomery arithmetic, benchmarked against the pure-Python reference,
-   so the feasibility model uses *measured* throughput.
+   `n·G`). Then re-run `analyze` as a *verified* result.
+2. **Independent point counting** (SEA via Sage/PARI) to verify the published
+   order from first principles rather than trusting `n`.
+3. **ECM stage** in `factoring` for mid-size factors on any composite order.
+4. **`nakamoto-core` spike** — Rust rho inner loop with the Montgomery spec,
+   benchmarked against this reference; add the negation map (`√2`) and batched
+   inversion.
+5. **`nakamoto-dp` server** — distributed DP store with checkpointing and
+   golden-collision safety.

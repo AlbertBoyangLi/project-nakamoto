@@ -1,0 +1,21 @@
+{
+  "name": "practice-14",
+  "description": "Auto-generated y^2=x^3+7 practice curve, subgroup order ~15-bit.",
+  "nominal_classical_security_bits": 7,
+  "source_verified": true,
+  "field_bits": 15,
+  "equation": "y^2 = x^3 + a*x + b (mod p)",
+  "p": "0x405d",
+  "a": "0x0",
+  "b": "0x7",
+  "Gx": "0xbfe",
+  "Gy": "0x14fc",
+  "n": "0x4135",
+  "h": "0x1",
+  "known_d": "0x1bfe",
+  "target": {
+    "label": "practice-14",
+    "Qx": "0x6ff",
+    "Qy": "0x235f"
+  }
+}

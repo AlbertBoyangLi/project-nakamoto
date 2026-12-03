@@ -28,13 +28,15 @@ from .ec import Curve, Point, available, load
 
 def _cmd_list(args: argparse.Namespace) -> int:
     print("Available challenge curves:\n")
-    for name in available():
+    for name in available(include_practice=args.practice):
         c = load(name)
         flag = "verified" if c.source_verified else "UNVERIFIED params"
         print(
-            f"  {name:16s} {c.field_bits:>4}-bit field, "
+            f"  {name:16s} {c.field_bits:>5}-bit field, "
             f"~{c.nominal_classical_security_bits}-bit security  [{flag}]"
         )
+    if not args.practice:
+        print("\n(use --practice to also list the small benchmark curves)")
     return 0
 
 
@@ -119,18 +121,39 @@ def _cmd_solve(args: argparse.Namespace) -> int:
         return 0 if ok else 1
 
     c = load(args.curve)
-    print(f"Attempting Pollard's rho on {c.name} (~{c.curve.n.bit_length()}-bit order).")
-    print("This is not expected to terminate; Ctrl-C to stop.\n")
-    est = feasibility.estimate(c.curve.n, cores=1, ops_per_core_per_sec=1e4)
-    print(f"Expected time on this single pure-Python core: {est.human_time()}")
-    print("(See docs/feasibility.md for why. Running anyway, time-boxed.)\n")
+    order_bits = c.curve.n.bit_length()
+
+    if args.method == "dp":
+        from .attacks import solve_with_distinguished_points
+
+        theta = args.theta_bits or max(2, order_bits // 3)
+        print(f"Distinguished-points search on {c.name} (~{order_bits}-bit order, "
+              f"theta=2^-{theta}).")
+        found, stats = solve_with_distinguished_points(
+            c.curve, c.curve.G, c.target.Q, theta_bits=theta,
+            max_workers=args.max_workers,
+        )
+        if found is None:
+            print(f"No solution within {args.max_workers} workers.")
+            return 0
+        print(f"Recovered d = {found}")
+        print(f"  steps={stats.total_steps}  workers={stats.workers_spawned}  "
+              f"stored_points={stats.stored_points}  collisions={stats.collisions}")
+        return 0
+
+    print(f"Attempting Pollard's rho on {c.name} (~{order_bits}-bit order).")
+    if order_bits > 60:
+        print("This is not expected to terminate; Ctrl-C to stop.\n")
+        est = feasibility.estimate(c.curve.n, cores=1, ops_per_core_per_sec=2.7e4)
+        print(f"Expected time on this single pure-Python core: {est.human_time()}")
+        print("(See docs/feasibility.md for why. Running anyway, time-boxed.)\n")
     found = pollard_rho(
         c.curve, c.curve.G, c.target.Q, max_iterations=args.max_iterations
     )
     if found is None:
-        print(f"No solution within {args.max_iterations} iterations (as expected).")
+        print(f"No solution within {args.max_iterations} iterations.")
         return 0
-    print(f"!!! Recovered d = {found}")
+    print(f"Recovered d = {found}")
     return 0
 
 
@@ -141,9 +164,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = p.add_subparsers(dest="command", required=True)
 
-    sub.add_parser("list", help="list bundled challenge curves").set_defaults(
-        func=_cmd_list
-    )
+    pl = sub.add_parser("list", help="list bundled challenge curves")
+    pl.add_argument("--practice", action="store_true", help="also list benchmark curves")
+    pl.set_defaults(func=_cmd_list)
 
     pv = sub.add_parser("verify", help="check published parameters are consistent")
     pv.add_argument("curve")
@@ -166,10 +189,14 @@ def build_parser() -> argparse.ArgumentParser:
     pa.add_argument("--embedding-cap", type=int, default=200)
     pa.set_defaults(func=_cmd_analyze)
 
-    ps = sub.add_parser("solve", help="run an attack (demo curve, or time-boxed real)")
-    ps.add_argument("curve", nargs="?", default=None)
+    ps = sub.add_parser("solve", help="run an attack (demo/practice curve, or time-boxed real)")
+    ps.add_argument("curve", nargs="?", default=None, help="curve name (incl. practice-N)")
     ps.add_argument("--demo", action="store_true", help="solve the small demo curve")
+    ps.add_argument("--method", choices=["rho", "dp"], default="rho",
+                    help="rho = Pollard's rho; dp = distinguished points (parallel)")
+    ps.add_argument("--theta-bits", type=int, default=0, help="DP rarity 2^-theta")
     ps.add_argument("--max-iterations", type=int, default=1_000_000)
+    ps.add_argument("--max-workers", type=int, default=1_000_000)
     ps.set_defaults(func=_cmd_solve)
 
     return p

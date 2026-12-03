@@ -50,13 +50,24 @@ class ChallengeCurve:
         return self.curve.name
 
 
+def _find(name: str) -> Path | None:
+    """Locate a curve JSON by stem, searching data/ then data/practice/."""
+    direct = DATA_DIR / f"{name}.json"
+    if direct.exists():
+        return direct
+    nested = DATA_DIR / "practice" / f"{name}.json"
+    if nested.exists():
+        return nested
+    return None
+
+
 def load(name: str) -> ChallengeCurve:
     """Load a challenge curve by file stem, e.g. ``load("secp256k1")``."""
-    path = DATA_DIR / f"{name}.json"
-    if not path.exists():
-        available = ", ".join(p.stem for p in DATA_DIR.glob("*.json"))
+    path = _find(name)
+    if path is None:
+        names = ", ".join(available())
         raise FileNotFoundError(
-            f"no challenge named {name!r}; available: {available}"
+            f"no challenge named {name!r}; available: {names}"
         )
     spec = json.loads(path.read_text())
 
@@ -86,6 +97,14 @@ def load(name: str) -> ChallengeCurve:
     )
 
 
-def available() -> list[str]:
-    """Return the names of all challenge curves shipped in ``data/``."""
-    return sorted(p.stem for p in DATA_DIR.glob("*.json"))
+def available(include_practice: bool = False) -> list[str]:
+    """Return the names of challenge curves shipped in ``data/``.
+
+    Practice curves under ``data/practice/`` are excluded unless
+    ``include_practice`` is set, so the main ``list`` stays focused on the
+    real targets.
+    """
+    names = [p.stem for p in DATA_DIR.glob("*.json")]
+    if include_practice:
+        names += [p.stem for p in (DATA_DIR / "practice").glob("*.json") if p.stem != "index"]
+    return sorted(names)

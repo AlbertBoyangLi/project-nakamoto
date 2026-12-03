@@ -1,0 +1,32 @@
+[
+  {
+    "bits": 10,
+    "file": "practice-10.json",
+    "order_bits": 11
+  },
+  {
+    "bits": 12,
+    "file": "practice-12.json",
+    "order_bits": 13
+  },
+  {
+    "bits": 14,
+    "file": "practice-14.json",
+    "order_bits": 15
+  },
+  {
+    "bits": 16,
+    "file": "practice-16.json",
+    "order_bits": 16
+  },
+  {
+    "bits": 18,
+    "file": "practice-18.json",
+    "order_bits": 19
+  },
+  {
+    "bits": 20,
+    "file": "practice-20.json",
+    "order_bits": 21
+  }
+]
