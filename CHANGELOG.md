@@ -3,7 +3,7 @@
 All notable changes to Project Nakamoto are recorded here. The format is
 loosely based on [Keep a Changelog](https://keepachangelog.com/).
 
-## [0.3.2] — 2026-12-03 — Fixed-limb field + more visuals + CI
+## [0.3.2] - 2026-12-03 - Fixed-limb field + more visuals + CI
 
 ### Added
 - `nakamoto-core/src/fp256.rs`: fixed-limb `[u64; 4]` secp256k1 field with
@@ -22,10 +22,10 @@ loosely based on [Keep a Changelog](https://keepachangelog.com/).
 - Build-status dashboard: Phase 2 → 40%, Rust tests → 13.
 - Rust code formatted (`cargo fmt`) and clippy-clean.
 
-## [0.3.1] — 2026-12-03 — Phase 2 scaffold + richer README
+## [0.3.1] - 2026-12-03 - Phase 2 scaffold + richer README
 
 ### Added
-- `nakamoto-core/`: a **dependency-free Rust** engine scaffold — own
+- `nakamoto-core/`: a **dependency-free Rust** engine scaffold - own
   arbitrary-precision integer (`biguint.rs`), `F_p` arithmetic, affine group
   law, Jacobian scalar multiplication, and Pollard's rho. Builds and tests
   offline; **7 parity tests pass** (G on curve, 2G SEC2 known-answer, n·G = O,
@@ -42,7 +42,7 @@ loosely based on [Keep a Changelog](https://keepachangelog.com/).
 - `ROADMAP.md` (status board + Mermaid timeline + milestone checklists) and
   `docs/gallery.md` (index of every visual with reproduction commands).
 
-## [0.3.0] — 2026-12-03 — Phase 1: Full attack & analysis engine
+## [0.3.0] - 2026-12-03 - Phase 1: Full attack & analysis engine
 
 ### Added
 - `nakamoto/ec/encoding.py`: SEC1 compressed/uncompressed point (de)coding.
@@ -71,7 +71,7 @@ loosely based on [Keep a Changelog](https://keepachangelog.com/).
 - Independent point counting reproduces every practice-curve order from first
   principles.
 
-## [0.2.0] — 2026-12-03 — Phase 1: Structural analysis + scaling engine
+## [0.2.0] - 2026-12-03 - Phase 1: Structural analysis + scaling engine
 
 ### Added
 - `nakamoto/analysis/factoring.py`: Miller–Rabin primality, trial division,
@@ -80,7 +80,7 @@ loosely based on [Keep a Changelog](https://keepachangelog.com/).
   primality/factorization, and anomalous / supersingular / embedding-degree
   screening with a single `analyze()` verdict.
 - `nakamoto/attacks/distinguished_points.py`: van Oorschot–Wiener parallel
-  collision search (distinguished points) — a correct single-process engine
+  collision search (distinguished points) - a correct single-process engine
   that recovers real logs.
 - `nakamoto/ec/montgomery.py`: Montgomery-reduction reference, test-locked to
   ordinary modular arithmetic on both challenge fields.
@@ -103,19 +103,19 @@ loosely based on [Keep a Changelog](https://keepachangelog.com/).
 ### Fixed / verified
 - `scripts/recover_generator.py`: repaired the qsecp1024k1 generator (its `Gy`
   was truncated by one nibble) by lifting the trusted `Gx` through the curve
-  equation and validating with `n·G = O` — the first full 1024-bit scalar
+  equation and validating with `n·G = O` - the first full 1024-bit scalar
   multiplication. qsecp1024k1 now passes `verify --check-order` and is flagged
   `source_verified: true` (even-`y` root; sign to reconcile with source).
 - Both challenge curves now screen structurally clean.
 
 ### Findings
 - secp256k1: order confirmed prime; not anomalous; not supersingular;
-  embedding degree > 200. No structural weakness — generic `√n` wall stands.
+  embedding degree > 200. No structural weakness - generic `√n` wall stands.
 - qsecp1024k1 (provisional): `p`, `b`, `n`, `Q` validate; `G` has an isolated
   transcription error (not on curve). Order tests prime and consistent with
   the Hasse bound.
 
-## [0.1.0] — 2026-12-03 — Phase 0: Foundation
+## [0.1.0] - 2026-12-03 - Phase 0: Foundation
 
 ### Added
 - Dependency-free finite-field arithmetic (`F_p` inverse, Tonelli–Shanks

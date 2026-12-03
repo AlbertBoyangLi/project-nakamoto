@@ -3,7 +3,7 @@
 
 On the demo curve (F_17, order 19) with hidden d, BSGS writes d = i*m + j,
 tabulates the baby steps j*P (bottom row), then walks the giant steps
-Q - i*(m*P) (top) until one equals a baby step — the meet in the middle that
+Q - i*(m*P) (top) until one equals a baby step - the meet in the middle that
 reveals d. The match is computed from the real points, not faked.
 
     python scripts/animate_bsgs.py  ->  docs/img/bsgs.gif

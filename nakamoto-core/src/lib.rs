@@ -1,4 +1,4 @@
-//! nakamoto-core — correctness-first ECDLP primitives for Project Nakamoto.
+//! nakamoto-core - correctness-first ECDLP primitives for Project Nakamoto.
 //!
 //! Dependency-free: a small arbitrary-precision integer (`biguint`) underlies
 //! field and curve arithmetic, so the whole crate builds and tests offline.

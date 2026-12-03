@@ -15,27 +15,27 @@ flowchart LR
     end
 
     subgraph core["nakamoto.ec (core)"]
-        F["field.py — F_p arithmetic"]
-        M["montgomery.py — fast-reduction reference"]
-        C["curve.py — group law"]
-        P["params.py — loader"]
+        F["field.py - F_p arithmetic"]
+        M["montgomery.py - fast-reduction reference"]
+        C["curve.py - group law"]
+        P["params.py - loader"]
     end
 
     subgraph analysis["nakamoto.analysis"]
-        FE["feasibility.py — cost model"]
-        FA["factoring.py — Miller–Rabin, rho, p−1"]
-        ST["structure.py — weak-family screen"]
+        FE["feasibility.py - cost model"]
+        FA["factoring.py - Miller–Rabin, rho, p−1"]
+        ST["structure.py - weak-family screen"]
     end
 
     subgraph attacks["nakamoto.attacks"]
         BS["baby_step_giant_step.py"]
         RH["pollard_rho.py"]
         PH["pohlig_hellman.py"]
-        DP["distinguished_points.py — vOW"]
+        DP["distinguished_points.py - vOW"]
     end
 
     subgraph out["Surfaces"]
-        CLI["cli.py — nakamoto …"]
+        CLI["cli.py - nakamoto …"]
         Bench["benchmarks/"]
         Rep["docs/ reports + dev log"]
     end
@@ -78,7 +78,7 @@ flowchart TD
 ```
 
 For **secp256k1** the path today is `A → B(yes) → C → … → G → H(no) → I`:
-structurally clean, generic-only, out of budget — a defensible infeasibility
+structurally clean, generic-only, out of budget - a defensible infeasibility
 result. **qsecp1024k1** now clears the `B` gate too (generator recovered by
 lifting `Gx`, validated by `n·G = O`) and follows the same path to `I` with
 `2^512` work.
@@ -113,20 +113,20 @@ trades memory against re-walk overhead.
 
 ```mermaid
 gantt
-    title Project Nakamoto — phases
+    title Project Nakamoto - phases
     dateFormat YYYY-MM-DD
     axisFormat %b %d
-    section Phase 0 — Foundation
+    section Phase 0 - Foundation
     EC core, attacks, tests        :done, p0, 2026-12-03, 1d
-    section Phase 1 — Structure
+    section Phase 1 - Structure
     Factoring + weak-family screen  :done, p1a, 2026-12-03, 1d
     vOW engine + benchmarks         :done, p1b, 2026-12-03, 1d
     Re-verify qsecp1024k1 G         :active, p1c, 2026-12-04, 2d
-    section Phase 2 — Scale
+    section Phase 2 - Scale
     Compiled rho core (nakamoto-core) :p2a, after p1c, 10d
     Distributed DP server             :p2b, after p2a, 10d
     GPU inner loop                    :p2c, after p2a, 14d
-    section Phase 3 — Report
+    section Phase 3 - Report
     Security statement per curve      :p3, after p2b, 5d
 ```
 

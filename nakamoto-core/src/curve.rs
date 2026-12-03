@@ -2,7 +2,7 @@
 //!
 //! The affine `add`/`double` are the reference group law. Scalar
 //! multiplication runs in Jacobian coordinates so a full `n*G` needs only one
-//! field inversion instead of hundreds — which keeps even the 256-bit tests
+//! field inversion instead of hundreds - which keeps even the 256-bit tests
 //! fast in a debug build.
 
 use crate::biguint::U;

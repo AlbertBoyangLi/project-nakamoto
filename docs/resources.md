@@ -2,7 +2,7 @@
 
 This document answers three questions plainly: **what the project needs now,
 what scaling the attack would cost, and where the money goes.** It is written
-to be honest — including where the honest answer is "no budget buys this."
+to be honest - including where the honest answer is "no budget buys this."
 
 ## 1. Where the state of the art actually is
 
@@ -27,7 +27,7 @@ dozen full 56-bit DES key searches. Public prime-field records cluster at
 > cluster near 112–113 bits.
 
 **Both challenge curves sit far above this line:** secp256k1 needs `2^128`
-work (72 bits — a factor of ~4.7×10²¹ — beyond the 112-bit record), and
+work (72 bits - a factor of ~4.7×10²¹ - beyond the 112-bit record), and
 qsecp1024k1 needs `2^512`.
 
 ## 2. What it would cost to actually run the generic attack
@@ -51,12 +51,12 @@ for a *classical* challenge) would.
 
 **This is the central finding, not a disappointment:** for a well-formed
 curve, the deliverable is an evidence-backed proof of infeasibility, produced
-by the cheap Phase-1 checks — not a doomed purchase order.
+by the cheap Phase-1 checks - not a doomed purchase order.
 
 ## 3. What the project needs *now* (productive budget)
 
-The useful work — validation, structural analysis, engine development,
-benchmarking up to record-adjacent sizes — is modest and mostly open-source.
+The useful work - validation, structural analysis, engine development,
+benchmarking up to record-adjacent sizes - is modest and mostly open-source.
 
 ### Software stack (all free / open-source)
 
@@ -95,13 +95,13 @@ A realistic Phase-1→early-Phase-2 cash budget is **low thousands of dollars**
 (hardware + a few months of cloud). A full record-adjacent attempt (pushing a
 mid-size practice curve near the public frontier as a capability demo) is a
 **five-figure** compute bill, in line with the 2009 effort. Anything beyond
-that does not buy a solution to the actual challenge — the math forbids it.
+that does not buy a solution to the actual challenge - the math forbids it.
 
 ## 4. What we will still need in the future
 
 Tracked so the roadmap stays concrete:
 
-- **Negation-map support** in the walk (≈√2 speed-up) — standard in record
+- **Negation-map support** in the walk (≈√2 speed-up) - standard in record
   attempts, not yet in the reference engine.
 - **ECM / large-factor stage** (GMP-ECM integration) for any composite order
   the screen turns up.
@@ -117,7 +117,7 @@ Tracked so the roadmap stays concrete:
 | Question | Answer |
 |---|---|
 | Cost to run the tools we need now | low thousands of USD |
-| Cost to attack secp256k1 generically | ~$10²⁵ — not payable at any budget |
+| Cost to attack secp256k1 generically | ~$10²⁵ - not payable at any budget |
 | Cost to attack qsecp1024k1 | beyond physical possibility |
 | Only thing that changes this | a structural weakness (Phase 1 screens for it) |
-| Project's real deliverable | a reproducible verdict — weakness exploited, or infeasibility proven |
+| Project's real deliverable | a reproducible verdict - weakness exploited, or infeasibility proven |

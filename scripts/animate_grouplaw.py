@@ -3,8 +3,8 @@
 
 Produces docs/img/group_law.gif: first the addition P + Q = R via the chord
 through P and Q (third intersection reflected over the x-axis), then the
-doubling 2P via the tangent at P. Drawn on the real curve y^2 = x^3 + 7 — the
-challenge's own curve shape — so the geometry is exact.
+doubling 2P via the tangent at P. Drawn on the real curve y^2 = x^3 + 7 - the
+challenge's own curve shape - so the geometry is exact.
 
     python scripts/animate_grouplaw.py
 """

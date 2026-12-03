@@ -2,11 +2,11 @@
 name = "nakamoto-core"
 version = "0.1.0"
 edition = "2021"
-description = "Phase-2 compiled core for Project Nakamoto — correctness-first ECDLP engine that mirrors the Python reference."
+description = "Phase-2 compiled core for Project Nakamoto - correctness-first ECDLP engine that mirrors the Python reference."
 license = "MIT"
 
 [dependencies]
-# Intentionally none — dependency-free so it builds and tests fully offline.
+# Intentionally none - dependency-free so it builds and tests fully offline.
 
 [profile.release]
 opt-level = 3

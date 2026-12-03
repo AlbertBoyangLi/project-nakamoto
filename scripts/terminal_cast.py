@@ -32,7 +32,7 @@ BLUE = "#58a6ff"
 GOLD = "#e3b341"
 DIM = "#8b949e"
 
-# (command, [ (text, color), ... ]) — outputs are real CLI output, trimmed.
+# (command, [ (text, color), ... ]) - outputs are real CLI output, trimmed.
 SCRIPT = [
     ("nakamoto verify secp256k1 --check-order", [
         ("  generator on curve: True", GREEN),
@@ -100,7 +100,7 @@ def main() -> int:
         ax.add_patch(plt.Rectangle((1.9, 90.5), 96.2, 6.6, fc=BAR, ec="none"))
         for i, col in enumerate(["#ff5f56", "#ffbd2e", "#27c93f"]):
             ax.add_patch(plt.Circle((5 + i * 3, 93.8), 0.9, color=col))
-        ax.text(50, 93.8, "nakamoto — project-nakamoto", color=DIM, fontsize=9,
+        ax.text(50, 93.8, "nakamoto - project-nakamoto", color=DIM, fontsize=9,
                 ha="center", va="center", family="monospace")
 
         rows = frames[fi][-max_lines:]

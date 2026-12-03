@@ -38,7 +38,7 @@ A note on the constant: theory gives an expected **1.253·√n** (`√(π/2)`) g
 operations to the *first* collision. Our measured ≈3.0 is higher for two
 mundane reasons, both honest to state: (a) we count all three walk evaluations
 per Floyd iteration (one tortoise + two hare), and (b) Floyd detection lags the
-first collision. Neither affects the exponent — the scaling is `√n`, which is
+first collision. Neither affects the exponent - the scaling is `√n`, which is
 the point. The compiled engine will switch to Brent/vOW distinguished-point
 cycle handling, pushing the constant down toward the theoretical bound.
 
@@ -55,7 +55,7 @@ Single core, 256-bit field, measured by `bench_field.py`:
 
 This is the baseline the whole project improves on. It also sets an honest
 anchor for the feasibility numbers: at ~2.7×10⁴ steps/s, the `2¹²⁸` expected
-rho cost for secp256k1 is ~10²⁶ years on this core — see
+rho cost for secp256k1 is ~10²⁶ years on this core - see
 [`feasibility.md`](feasibility.md).
 
 ## 3. What the compiled engine must beat
@@ -72,5 +72,5 @@ and the expected multipliers, are tracked in
 | T3 | CUDA batch (`nakamoto-gpu`) | ~1–5×10⁹ /s/GPU | ~10⁵× |
 
 Every tier is validated against this Python oracle before its numbers are
-trusted — a faster engine that disagrees with the reference on one curve is a
+trusted - a faster engine that disagrees with the reference on one curve is a
 bug, not a result.

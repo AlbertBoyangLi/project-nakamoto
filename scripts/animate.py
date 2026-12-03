@@ -110,7 +110,7 @@ def make_rho_gif():
     ax.set_xlim(min(xs) - 0.5, max(xs) + 0.6)
     ax.set_ylim(min(ys) - 0.6, max(ys) + 0.7)
     ax.set_aspect("equal")
-    ax.set_title("Pollard's ρ — a walk runs into its own cycle",
+    ax.set_title("Pollard's ρ - a walk runs into its own cycle",
                  color=FG, fontsize=11, pad=10)
 
     total_frames = n + 14
@@ -122,7 +122,7 @@ def make_rho_gif():
         ax.set_xlim(min(xs) - 0.5, max(xs) + 0.6)
         ax.set_ylim(min(ys) - 0.6, max(ys) + 0.7)
         ax.set_aspect("equal")
-        ax.set_title("Pollard's ρ — a walk runs into its own cycle",
+        ax.set_title("Pollard's ρ - a walk runs into its own cycle",
                      color=FG, fontsize=11, pad=10)
         shown = min(frame, n)
         # edges up to shown
@@ -202,7 +202,7 @@ def make_dp_gif():
         ax.axis("off")
         ax.set_xlim(-8, 219)
         ax.set_ylim(-8, 219)
-        ax.set_title("Distinguished points — parallel walkers meet at a ★",
+        ax.set_title("Distinguished points - parallel walkers meet at a ★",
                      color=FG, fontsize=11, pad=10)
 
         if collision["hit"] is None:

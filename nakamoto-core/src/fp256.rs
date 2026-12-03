@@ -1,4 +1,4 @@
-//! Fixed-limb secp256k1 field arithmetic — the Phase-2 speed path.
+//! Fixed-limb secp256k1 field arithmetic - the Phase-2 speed path.
 //!
 //! Field elements are `[u64; 4]` (little-endian) reduced modulo
 //! `p = 2²⁵⁶ − 2³² − 977`. Multiplication uses the **pseudo-Mersenne**
@@ -7,7 +7,7 @@
 //! the standard fast reduction used by libsecp256k1.
 //!
 //! It is validated bit-for-bit against the `biguint`-based reference
-//! (`field.rs`) in the test suite — a faster path that disagrees is a bug.
+//! (`field.rs`) in the test suite - a faster path that disagrees is a bug.
 
 use crate::biguint::U;
 

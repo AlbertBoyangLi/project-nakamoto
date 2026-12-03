@@ -17,11 +17,11 @@ scale the one attack that scales. Every step is reproducible and logged.
 3. **Attack the parameters, not just the problem.** The biggest realistic
    wins come from a curve that isn't generic. We check for that explicitly.
 4. **Honesty in the open.** The dev log records what we tried, what it cost,
-   and why it did or didn't work — including the dead ends.
+   and why it did or didn't work - including the dead ends.
 
 ## Phases
 
-### Phase 0 — Foundation (this milestone)
+### Phase 0 - Foundation (this milestone)
 - [x] Finite-field and curve arithmetic, dependency-free.
 - [x] Load challenge parameters from `data/*.json`.
 - [x] Validate secp256k1: `G` on curve, `Q` on curve, `n·G = O`. **Green.**
@@ -30,7 +30,7 @@ scale the one attack that scales. Every step is reproducible and logged.
       curves by the test suite.
 - [x] Feasibility model turning group size into wall-clock time.
 
-### Phase 1 — Structural analysis
+### Phase 1 - Structural analysis
 The decisive, cheap phase.
 - Factor the group order `n` as far as feasible (trial division, Pollard
   `p−1`, Pollard rho for integers, ECM). Any large smooth or composite factor
@@ -42,10 +42,10 @@ The decisive, cheap phase.
 
 **If Phase 1 finds structure, the challenge may be genuinely solvable and we
 pivot the entire effort to exploit it. If it finds none, we have a precise,
-defensible statement of infeasibility — which is itself a complete and honest
+defensible statement of infeasibility - which is itself a complete and honest
 answer to the wager.**
 
-### Phase 2 — Scaling the generic attack
+### Phase 2 - Scaling the generic attack
 Only meaningful as an engineering and benchmarking exercise on secp256k1, and
 as the real method if a reduced subgroup appears on qsecp1024k1.
 - Port the Pollard's rho core from Python to a compiled implementation
@@ -57,7 +57,7 @@ as the real method if a reduced subgroup appears on qsecp1024k1.
 - GPU/FPGA batches of modular multiplications for the inner loop.
 - Continuously fold measured throughput back into the feasibility model.
 
-### Phase 3 — Reporting
+### Phase 3 - Reporting
 - A reproducible write-up: parameters, checks, benchmarks, and the resulting
   security statement for each curve, with every number backed by a script in
   this repo.

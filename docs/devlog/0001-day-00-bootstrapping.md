@@ -1,7 +1,7 @@
-# Dev Log 0001 — Day 0: Bootstrapping
+# Dev Log 0001 - Day 0: Bootstrapping
 
 **Date:** 2026-12-03
-**Milestone:** Phase 0 — Foundation
+**Milestone:** Phase 0 - Foundation
 
 ## Goal for the day
 
@@ -61,7 +61,7 @@ per restart attempt. All 18 secrets on the demo curve now recover cleanly.
 
 1. Re-transcribe qsecp1024k1 from the authoritative source; make
    `verify_points.py --check-order` pass. This requires computing `n·G` on a
-   1024-bit curve — a good first stress test of the arithmetic.
+   1024-bit curve - a good first stress test of the arithmetic.
 2. Begin order analysis: Hasse-bound sanity check, trial division, and set up
    an ECM/`p−1` pass to screen for smooth factors.
 3. Screen both curves for anomalous/supersingular/low-embedding-degree

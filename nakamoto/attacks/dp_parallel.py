@@ -9,7 +9,7 @@ long run can resume.
 
 The walk's step table (the precomputed ``R_s = c_s·P + d_s·Q`` points) is built
 once in the parent and shared with every worker, so a distinguished-point
-collision *between different workers* is meaningful — exactly the property that
+collision *between different workers* is meaningful - exactly the property that
 makes the method parallel. This mirrors, at OS-process scale, what the planned
 `nakamoto-dp` server does across machines.
 """

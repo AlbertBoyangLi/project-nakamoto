@@ -1,14 +1,14 @@
-//! Pollard's rho for ECDLP — scaffold mirroring `nakamoto/attacks/pollard_rho.py`.
+//! Pollard's rho for ECDLP - scaffold mirroring `nakamoto/attacks/pollard_rho.py`.
 //!
 //! Single-thread r-adding walk with Floyd cycle detection. Correct and matches
 //! the Python reference on small curves. The Phase-2 performance work (fixed
 //! limbs, Montgomery, negation map, distinguished points, threads, GPU) layers
-//! on top — see the crate README.
+//! on top - see the crate README.
 
 use crate::biguint::U;
 use crate::curve::{Curve, Point};
 
-/// SplitMix64 — a tiny reproducible PRNG so we need no `rand` dependency.
+/// SplitMix64 - a tiny reproducible PRNG so we need no `rand` dependency.
 struct SplitMix64 {
     state: u64,
 }

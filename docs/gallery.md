@@ -1,13 +1,13 @@
 # Visual Gallery
 
 Every visual in this repo is generated from the project's own code or
-hand-written as animated SVG — nothing is a stock image. This page indexes
+hand-written as animated SVG - nothing is a stock image. This page indexes
 them with how to reproduce each.
 
-## Animated banner
-Self-animating SVG hero (draws the curve, moves points along it).
+## Banner
+Typographic masthead with the real curve `y^2 = x^3 + 7` plotted on a faint grid.
 ![banner](img/banner.svg)
-*Source: `docs/img/banner.svg` (hand-written SMIL).*
+*Reproduce: `python scripts/make_banner.py`.*
 
 ## Build status
 Live progress board with animated phase bars and a pulsing "active" indicator.
@@ -36,7 +36,7 @@ A pseudo-random walk collapsing into its cycle; the collision solves the log.
 *Reproduce: `python scripts/animate.py`.*
 
 ## Distinguished points
-Parallel walkers reporting rare points until two meet at the same ★.
+Parallel walkers reporting rare points until two meet at the same distinguished point.
 ![dp](img/dp_search.gif)
 *Reproduce: `python scripts/animate.py`.*
 

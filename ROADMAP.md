@@ -9,10 +9,10 @@ detail lives in [`docs/devlog/`](docs/devlog/).
 
 | Phase | Theme | State | Evidence |
 |---|---|---|---|
-| 0 | Foundation | ✅ done | dependency-free core, 4 attacks, cost model, tests |
-| 1 | Structure + scaling engine | ✅ done | weak-family screen, vOW engine, ECM, point counting, both curves validated |
-| 2 | Compiled core | 🟦 in progress (~40%) | `nakamoto-core` Rust: 13 tests green; fixed-limb field **845× faster** |
-| 3 | Audit + final report | ⬜ not started | SEA point-count of qsecp1024k1; security statement |
+| 0 | Foundation | done | dependency-free core, 4 attacks, cost model, tests |
+| 1 | Structure + scaling engine | done | weak-family screen, vOW engine, ECM, point counting, both curves validated |
+| 2 | Compiled core | in progress (~40%) | `nakamoto-core` Rust: 13 tests green; fixed-limb field **845× faster** |
+| 3 | Audit + final report | not started | SEA point-count of qsecp1024k1; security statement |
 
 ## Timeline
 
@@ -41,13 +41,13 @@ gantt
 
 ## Milestones
 
-### ✅ Phase 0 — Foundation
+### Phase 0 - Foundation
 - [x] `F_p` arithmetic, short-Weierstrass group law, scalar mult
 - [x] Baby-step giant-step, Pollard's rho, Pohlig–Hellman
 - [x] Feasibility / cost model
 - [x] secp256k1 fully validated (G, Q on curve; n·G = O)
 
-### ✅ Phase 1 — Structure + scaling engine
+### Phase 1 - Structure + scaling engine
 - [x] Miller–Rabin, Pollard rho/Brent, p−1, **ECM** factorization
 - [x] Weak-family screen (anomalous / supersingular / embedding degree)
 - [x] **van Oorschot–Wiener** distinguished-points engine (+ multiprocess)
@@ -56,18 +56,18 @@ gantt
 - [x] qsecp1024k1 generator repaired by `Gx`-lift, validated by 1024-bit `n·G`
 - [x] `√n` cost law measured; both curves screen structurally clean
 
-### 🟦 Phase 2 — Compiled core (in progress)
+### Phase 2 - Compiled core (in progress)
 - [x] `nakamoto-core` Rust scaffold (dependency-free) + 7 parity tests
 - [x] **Fixed-limb `[u64; 4]` field** for secp256k1 with pseudo-Mersenne
-      reduction — 845× faster, 6 parity tests (`fp256.rs`)
+      reduction - 845× faster, 6 parity tests (`fp256.rs`)
 - [x] CI: `cargo fmt --check`, `clippy -D warnings`, parity tests
 - [ ] Wire `fp256` into the curve + rho hot loop
 - [ ] `[u64; 16]` field + Montgomery fallback for qsecp1024k1
 - [ ] Negation map + batched inversion in the compiled walk
-- [ ] `nakamoto-dp` — networked distinguished-point server with checkpointing
+- [ ] `nakamoto-dp` - networked distinguished-point server with checkpointing
 - [ ] `rayon` CPU fan-out, then CUDA/HIP walk kernel (`nakamoto-gpu`)
 
-### ⬜ Phase 3 — Audit + final report
+### Phase 3 - Audit + final report
 - [ ] Independent SEA point-count of qsecp1024k1 (Sage/PARI)
 - [ ] Reproducible security statement per curve, every number script-backed
 

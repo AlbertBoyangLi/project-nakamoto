@@ -9,7 +9,7 @@ python -m nakamoto estimate secp256k1
 python scripts/estimate_all.py
 ```
 
-## secp256k1 — ~128-bit security
+## secp256k1 - ~128-bit security
 
 - Group order `n ≈ 2²⁵⁶`.
 - Expected Pollard-rho steps: **≈ 2¹²⁷·⁸**.
@@ -32,14 +32,14 @@ classical solution would require the curve to be non-generic in a way that
 decades of public scrutiny have not found. Our Phase-1 checks re-test that
 locally for completeness, but the prior is overwhelming.
 
-## qsecp1024k1 — ~512-bit security
+## qsecp1024k1 - ~512-bit security
 
 - Advertised order `n ≈ 2⁵¹²`.
 - Expected Pollard-rho steps: **≈ 2²⁵⁶**.
 
 This is the square of the secp256k1 difficulty. If the 1024-bit order is a
 genuine, near-prime number, the instance is not solvable by any classical
-means, full stop — `2²⁵⁶` is itself a brute-force-proof wall.
+means, full stop - `2²⁵⁶` is itself a brute-force-proof wall.
 
 Therefore the *only* classically interesting outcome on this curve is a
 **structural weakness**: a composite or smooth order, or a curve pathology.
@@ -50,13 +50,13 @@ numbers are provisional.
 ## Where a real attack's effort should go
 
 Given the above, pouring cycles into a blind rho search on the full groups is
-not cryptanalysis — it is theatre. The defensible plan is:
+not cryptanalysis - it is theatre. The defensible plan is:
 
 1. **Verify parameters** (cheap, decisive).
 2. **Factor / analyse the order** and screen for pathologies (cheap relative
    to any search, and the only thing that could make the challenge solvable).
-3. Treat a clean result as a **proof of infeasibility** — a legitimate,
-   complete answer to the wager — and say so plainly.
+3. Treat a clean result as a **proof of infeasibility** - a legitimate,
+   complete answer to the wager - and say so plainly.
 
 If, and only if, Phase 1 surfaces exploitable structure does scaling a search
 (Phase 2) become worthwhile. This document will be updated with measured

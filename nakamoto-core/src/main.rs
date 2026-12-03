@@ -1,4 +1,4 @@
-//! nakamoto-core — Phase-2 compiled engine scaffold.
+//! nakamoto-core - Phase-2 compiled engine scaffold.
 //!
 //! Commands:
 //!   selftest        validate secp256k1 (G on curve, 2G known-answer, n*G = O)
@@ -99,7 +99,7 @@ fn bench(secs: f64) {
 }
 
 fn fieldbench(secs: f64) {
-    println!("secp256k1 field multiply — biguint reference vs fixed-limb fp256:");
+    println!("secp256k1 field multiply - biguint reference vs fixed-limb fp256:");
 
     // biguint reference
     let f = Fp::new(params::secp256k1().fp.p.clone());

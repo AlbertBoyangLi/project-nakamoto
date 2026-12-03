@@ -54,7 +54,7 @@ entirely on this asymmetry.
 ## Why it is hard: generic algorithms
 
 For a curve with no special structure, the best known classical attacks are
-*generic* — they treat the group as a black box and cannot do better than
+*generic* - they treat the group as a black box and cannot do better than
 about `√n` operations, where `n = ord(G)`:
 
 | Algorithm | Time | Memory | Notes |
@@ -62,10 +62,10 @@ about `√n` operations, where `n = ord(G)`:
 | Brute force | `O(n)` | `O(1)` | hopeless |
 | Baby-step giant-step | `O(√n)` | `O(√n)` | memory kills it at scale |
 | Pollard's rho | `O(√n)` | `O(1)` | the practical record-setter |
-| Pohlig–Hellman | `O(√(largest prime factor of n))` | — | needs composite/smooth `n` |
+| Pohlig–Hellman | `O(√(largest prime factor of n))` | - | needs composite/smooth `n` |
 
 **Baby-step giant-step** makes the `√n` cost concrete by meeting in the middle
-— writing `d = i·m + j` and matching a table of baby steps `j·P` against the
+- writing `d = i·m + j` and matching a table of baby steps `j·P` against the
 giant steps `Q − i·(mP)`:
 
 ![baby-step giant-step](img/bsgs.gif)
@@ -90,7 +90,7 @@ flowchart TD
     style E fill:#193d2a,stroke:#3fb950,color:#eaeaea
 ```
 
-For a secure curve `n` is prime, so Pohlig–Hellman gives nothing — which is
+For a secure curve `n` is prime, so Pohlig–Hellman gives nothing - which is
 exactly why Project Nakamoto *factors the order first* (see
 [`structure.py`](../nakamoto/analysis/structure.py)).
 
@@ -99,7 +99,7 @@ Shoup proved an `Ω(√p)` lower bound for discrete log in the generic group
 model. Beating it requires either (a) structure specific to the curve (a
 small or smooth order, an anomalous or supersingular curve, a vulnerable
 embedding degree for MOV/Frey–Rück, etc.), or (b) a different model of
-computation entirely — a large fault-tolerant quantum computer running
+computation entirely - a large fault-tolerant quantum computer running
 Shor's algorithm, which is out of scope for a *classical* challenge.
 
 ## The levers worth checking
@@ -110,7 +110,7 @@ start a hopeless `2¹²⁸` search, but to **look for structure**:
 
 1. **Order factorization.** If `n` is composite with small factors,
    Pohlig–Hellman shreds the problem. secp256k1's order is prime, so this is
-   closed there — but for the synthetic `qsecp1024k1` it is the single most
+   closed there - but for the synthetic `qsecp1024k1` it is the single most
    important thing to verify. A smooth or composite order is essentially the
    only way the 1024-bit instance is solvable by classical means.
 2. **Curve pathologies.** Anomalous curves (`#E = p`), supersingular curves,
@@ -126,10 +126,10 @@ with a brute-force loop.
 
 ## References
 
-- D. Hankerson, A. Menezes, S. Vanstone — *Guide to Elliptic Curve
+- D. Hankerson, A. Menezes, S. Vanstone - *Guide to Elliptic Curve
   Cryptography.*
-- J. Pollard — "Monte Carlo methods for index computation (mod p)", 1978.
-- P. van Oorschot, M. Wiener — "Parallel collision search with cryptanalytic
+- J. Pollard - "Monte Carlo methods for index computation (mod p)", 1978.
+- P. van Oorschot, M. Wiener - "Parallel collision search with cryptanalytic
   applications", 1999.
-- V. Shoup — "Lower bounds for discrete logarithms and related problems", 1997.
+- V. Shoup - "Lower bounds for discrete logarithms and related problems", 1997.
 - SEC 2: *Recommended Elliptic Curve Domain Parameters* (secp256k1).
