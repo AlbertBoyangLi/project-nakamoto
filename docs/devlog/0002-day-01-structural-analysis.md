@@ -201,14 +201,47 @@ prime, not anomalous, not supersingular, embedding degree > 200 — **no
 structural weakness.** If these are the intended parameters, part 2 is a
 well-formed `2^512`-work instance, i.e. brute-force-proof by a wide margin.
 
+## Code engine expansion
+
+With both instances validated, Day 1 also built out the attack and analysis
+code so the method is complete and tested end to end rather than sketched:
+
+- **`nakamoto/ec/encoding.py`** — SEC1 point (de)serialization (compressed &
+  uncompressed). The target `Q` is a public key; now we ingest/emit it in the
+  standard form, and decoding reuses the same square-root lift that repaired
+  the generator.
+- **`nakamoto/ec/batch_inverse.py`** — Montgomery's-trick batched inversion:
+  `k` inverses for the price of one, the key throughput win for the parallel
+  walks (one field inversion per step across hundreds of walks).
+- **`nakamoto/attacks/negation_map.py`** — Pollard's rho on the `{P, −P}`
+  equivalence classes, the `√2` speed-up every record attempt used, with Brent
+  cycle detection. Recovers all demo/practice logs.
+- **`nakamoto/analysis/ecm.py`** — Lenstra's ECM, wired into `factorize` as the
+  medium-factor stage. Finds ~30-bit factors in tens of ms; the general-purpose
+  lever for any composite order a screen turns up.
+- **`nakamoto/analysis/point_counting.py`** — Shanks–Mestre BSGS point counting:
+  **independently** computes `#E` (no reliance on the published `n`), matching
+  the naive count on small curves and every practice order, and handling 37-bit
+  fields in <0.1 s. It correctly refuses secp256k1-sized fields and points to
+  SEA (Sage/PARI) — the honest boundary.
+- **`nakamoto/attacks/dp_parallel.py`** — multiprocess distinguished-points
+  runner with a shared step table and on-disk checkpointing: the first real
+  step toward the distributed `nakamoto-dp` server, using multiple cores now.
+
+New CLI verbs: `count` (independent `#E`), and `solve --method {rho,neg,dp,pdp}`.
+
 ## Day 1 tally
 
-- +5 modules (`distinguished_points`, `factoring`, `structure`, `montgomery`,
-  practice-curve generator), +4 benchmark/plot scripts, +4 docs
-  (architecture, benchmarks, resources, acceleration), 1 chart.
-- Tests: **58 green** (was 38) — DP, Montgomery, factoring, structure all
-  covered.
-- Real solves on the challenge curve family at orders up to 2^21.
+- +11 modules (`distinguished_points`, `dp_parallel`, `negation_map`,
+  `factoring`, `ecm`, `structure`, `point_counting`, `montgomery`,
+  `batch_inverse`, `encoding`, practice-curve generator), +4 benchmark/plot
+  scripts, +1 generator-recovery script, +4 docs, 1 chart.
+- Tests: **103 green** (was 38) — field/Montgomery/batch-inverse, encoding,
+  factoring/ECM, point counting, structure, and every attack (rho,
+  negation-map, BSGS, Pohlig–Hellman, DP single- and multi-process).
+- Real solves on the challenge curve family at orders up to 2^21, across four
+  solver backends; both challenge instances validated (secp256k1 and the
+  repaired qsecp1024k1).
 
 ## Backlog (not yet scheduled)
 

@@ -3,6 +3,32 @@
 All notable changes to Project Nakamoto are recorded here. The format is
 loosely based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.3.0] — 2026-12-03 — Phase 1: Full attack & analysis engine
+
+### Added
+- `nakamoto/ec/encoding.py`: SEC1 compressed/uncompressed point (de)coding.
+- `nakamoto/ec/batch_inverse.py`: Montgomery's-trick batched modular inversion.
+- `nakamoto/attacks/negation_map.py`: Pollard's rho with the `√2` negation-map
+  speed-up and Brent cycle detection.
+- `nakamoto/attacks/dp_parallel.py`: multiprocess distinguished-points runner
+  with a shared step table and on-disk checkpointing.
+- `nakamoto/analysis/ecm.py`: Lenstra's elliptic-curve factorization, wired
+  into `factorize` as the medium-factor stage.
+- `nakamoto/analysis/point_counting.py`: Shanks–Mestre independent `#E` count
+  (cross-checked vs. naive count and every practice order; refuses >50-bit
+  fields and points to SEA).
+- `scripts/recover_generator.py`: lift-based generator repair (used on
+  qsecp1024k1).
+- CLI: `count`; `solve --method {rho,neg,dp,pdp}` with `--processes`.
+- 44 new tests (encoding, batch inverse, negation map, ECM, point counting,
+  parallel DP, 1024-bit validation). Suite now at **103**.
+
+### Verified
+- qsecp1024k1 generator repaired and validated by `n·G = O` (first 1024-bit
+  scalar multiplication); both challenge curves screen structurally clean.
+- Independent point counting reproduces every practice-curve order from first
+  principles.
+
 ## [0.2.0] — 2026-12-03 — Phase 1: Structural analysis + scaling engine
 
 ### Added

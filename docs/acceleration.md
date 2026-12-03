@@ -37,22 +37,25 @@ For secp256k1, `p = 2^256 − 2^32 − 977` admits an even faster **pseudo-
 Mersenne** reduction (a few conditional subtractions instead of a full REDC);
 the generic Montgomery path remains the fallback for qsecp1024k1.
 
-## 2. Batched inversion (T1+)
+## 2. Batched inversion (T1+) — *reference implemented*
 
 A rho step needs one field inversion (the slope). Inversions are ~100× a
 multiply, so we never do them one at a time: **Montgomery's trick** batches
 `k` inversions into one inversion plus `3(k−1)` multiplies. With the parallel
 walks of the distinguished-point engine this is free throughput — a few
-hundred walks share a single inversion per step.
+hundred walks share a single inversion per step. Reference:
+[`nakamoto/ec/batch_inverse.py`](../nakamoto/ec/batch_inverse.py) (test-locked).
 
-## 3. The negation map (T1+)
+## 3. The negation map (T1+) — *reference implemented*
 
 On `y² = x³ + b`, the points `P` and `−P` share an x-coordinate. Defining the
 walk on the equivalence class `{P, −P}` shrinks the search space by 2, a
 `√2 ≈ 1.41×` speed-up. It introduces *fruitless cycles* (the walk can bounce
 `P → −P → P`), handled by cycle detection and occasional deterministic
-"doubling" steps. Every public record attempt used the negation map; it is on
-the near-term list for `nakamoto-core`.
+"doubling" steps. Every public record attempt used the negation map. A working
+reference with Brent cycle detection is in
+[`nakamoto/attacks/negation_map.py`](../nakamoto/attacks/negation_map.py); the
+compiled `nakamoto-core` will port it with explicit fruitless-cycle escapes.
 
 ## 4. GPU walk kernels (T3)
 

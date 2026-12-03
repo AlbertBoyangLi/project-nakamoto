@@ -95,6 +95,27 @@ def _cmd_analyze(args: argparse.Namespace) -> int:
     return 1 if report.structurally_weak else 0
 
 
+def _cmd_count(args: argparse.Namespace) -> int:
+    from .analysis.point_counting import count_points_bsgs
+
+    c = load(args.curve)
+    print(f"Independently counting #E for {c.name} "
+          f"({c.curve.p.bit_length()}-bit field) via Shanks-Mestre ...")
+    try:
+        order = count_points_bsgs(c.curve, max_field_bits=args.max_field_bits)
+    except ValueError as e:
+        print(f"  {e}")
+        return 2
+    if order is None:
+        print("  could not determine #E within budget.")
+        return 1
+    print(f"  #E = {order}")
+    print(f"  published n = {c.curve.n}  (cofactor h = {c.curve.h})")
+    consistent = order == c.curve.n * c.curve.h
+    print(f"  #E == n*h : {consistent}")
+    return 0 if consistent else 1
+
+
 def _demo_curve() -> tuple[Curve, Point, int]:
     """A tiny textbook curve for which solving is instant and checkable.
 
@@ -122,6 +143,29 @@ def _cmd_solve(args: argparse.Namespace) -> int:
 
     c = load(args.curve)
     order_bits = c.curve.n.bit_length()
+
+    if args.method == "neg":
+        from .attacks import pollard_rho_negation
+
+        print(f"Negation-map Pollard rho on {c.name} (~{order_bits}-bit order).")
+        found, steps = pollard_rho_negation(c.curve, c.curve.G, c.target.Q)
+        print(f"Recovered d = {found}  (steps={steps})" if found is not None
+              else f"No solution (steps={steps}).")
+        return 0
+
+    if args.method == "pdp":
+        from .attacks import ParallelDPSolver
+
+        theta = args.theta_bits or max(4, order_bits // 2 - 2)
+        procs = args.processes or None
+        print(f"Multiprocess DP search on {c.name} (~{order_bits}-bit order, "
+              f"theta=2^-{theta}).")
+        solver = ParallelDPSolver(c.curve, c.target.Q, theta_bits=theta,
+                                  processes=procs)
+        found = solver.solve()
+        print(f"Recovered d = {found}  (stored_points={len(solver.store)})"
+              if found is not None else "No solution within budget.")
+        return 0
 
     if args.method == "dp":
         from .attacks import solve_with_distinguished_points
@@ -189,11 +233,18 @@ def build_parser() -> argparse.ArgumentParser:
     pa.add_argument("--embedding-cap", type=int, default=200)
     pa.set_defaults(func=_cmd_analyze)
 
+    pc = sub.add_parser("count", help="independently count #E (Shanks-Mestre)")
+    pc.add_argument("curve")
+    pc.add_argument("--max-field-bits", type=int, default=50)
+    pc.set_defaults(func=_cmd_count)
+
     ps = sub.add_parser("solve", help="run an attack (demo/practice curve, or time-boxed real)")
     ps.add_argument("curve", nargs="?", default=None, help="curve name (incl. practice-N)")
     ps.add_argument("--demo", action="store_true", help="solve the small demo curve")
-    ps.add_argument("--method", choices=["rho", "dp"], default="rho",
-                    help="rho = Pollard's rho; dp = distinguished points (parallel)")
+    ps.add_argument("--method", choices=["rho", "dp", "pdp", "neg"], default="rho",
+                    help="rho = Pollard's rho; dp = distinguished points; "
+                         "pdp = multiprocess DP; neg = negation-map rho")
+    ps.add_argument("--processes", type=int, default=0, help="worker processes for pdp")
     ps.add_argument("--theta-bits", type=int, default=0, help="DP rarity 2^-theta")
     ps.add_argument("--max-iterations", type=int, default=1_000_000)
     ps.add_argument("--max-workers", type=int, default=1_000_000)

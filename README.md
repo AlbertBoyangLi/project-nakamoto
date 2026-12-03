@@ -11,7 +11,7 @@ security) — using only classical computation and our own software.
 [![CI](https://github.com/OWNER/project-nakamoto/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/project-nakamoto/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![Dependencies](https://img.shields.io/badge/runtime%20deps-none-brightgreen)
-![Tests](https://img.shields.io/badge/tests-58%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-103%20passing-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-black)
 ![Status](https://img.shields.io/badge/phase-1%20structural%20analysis-orange)
 
@@ -60,6 +60,9 @@ python -m nakamoto estimate secp256k1
 # Screen a curve for structural weaknesses (the only classical lever)
 python -m nakamoto analyze secp256k1
 
+# Independently count #E from first principles (small/practice curves)
+python -m nakamoto count practice-20
+
 # Prove the attacks work — solve a small textbook curve instantly
 python -m nakamoto solve --demo
 
@@ -87,16 +90,22 @@ project-nakamoto/
 │   │   ├── field.py         #     F_p arithmetic, inverse, Tonelli–Shanks
 │   │   ├── curve.py         #     short-Weierstrass group law
 │   │   └── params.py        #     load curves/targets from data/
-│   ├── ec/
-│   │   └── montgomery.py     #     fast-reduction reference for the compiled core
+│   ├── ec/                  #   field, curve, points, encoding
+│   │   ├── montgomery.py     #     fast-reduction reference for the compiled core
+│   │   ├── batch_inverse.py  #     Montgomery's-trick batched inversion
+│   │   └── encoding.py       #     SEC1 point (de)serialization
 │   ├── attacks/             #   ECDLP attacks
 │   │   ├── baby_step_giant_step.py
 │   │   ├── pollard_rho.py
+│   │   ├── negation_map.py          # rho with the √2 negation-map speed-up
 │   │   ├── pohlig_hellman.py
-│   │   └── distinguished_points.py   # van Oorschot–Wiener parallel search
-│   ├── analysis/            #   feasibility, factoring & structural screening
+│   │   ├── distinguished_points.py  # van Oorschot–Wiener parallel search
+│   │   └── dp_parallel.py           # multiprocess DP runner + checkpointing
+│   ├── analysis/            #   feasibility, factoring, structure, counting
 │   │   ├── feasibility.py   #     cost model (operations -> years)
 │   │   ├── factoring.py     #     Miller–Rabin, rho/Brent, p−1, factorize
+│   │   ├── ecm.py           #     Lenstra ECM (medium factors)
+│   │   ├── point_counting.py#     Shanks–Mestre independent #E
 │   │   └── structure.py     #     anomalous / supersingular / embedding degree
 │   └── cli.py               #   `python -m nakamoto ...`
 ├── data/                    # challenge parameters as JSON (source of truth)
@@ -162,10 +171,13 @@ pip install pytest        # the only dev-time dependency
 pytest -q
 ```
 
-All 58 tests exercise field and Montgomery arithmetic, the group law
-(identity, inverses, associativity, scalar-mult vs. repeated addition, order
-checks), factoring/primality, the structural screen, and each attack —
-including the distinguished-points engine — against known discrete logs.
+All 103 tests exercise field, Montgomery and batched-inverse arithmetic, SEC1
+encoding, the group law (identity, inverses, associativity, scalar-mult vs.
+repeated addition, order checks), factoring/primality/ECM, independent point
+counting, the structural screen, and every attack — Pollard's rho, the
+negation-map variant, baby-step giant-step, Pohlig–Hellman, and the
+single-process and multiprocess distinguished-points engines — against known
+discrete logs.
 
 ## Roadmap
 

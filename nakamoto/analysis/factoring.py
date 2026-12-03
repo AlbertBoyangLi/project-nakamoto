@@ -207,6 +207,11 @@ def factorize(
         if divisor is None:
             divisor = pollard_pm1(m)
         if divisor is None:
+            # Last resort for medium factors: Lenstra's ECM.
+            from .ecm import ecm_factor
+
+            divisor = ecm_factor(m, B1=2000, curves=40)
+        if divisor is None:
             # Could not split within budget; report as an unresolved cofactor.
             factors[m] = factors.get(m, 0) + 1
             fully = False

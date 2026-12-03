@@ -17,4 +17,4 @@ of the group size; this code implements the best *generic* classical methods
 correctly, measures them, and documents exactly how far they get.
 """
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
