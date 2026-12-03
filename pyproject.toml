@@ -26,8 +26,8 @@ dev = ["pytest>=7"]
 nakamoto = "nakamoto.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/OWNER/project-nakamoto"
-"Dev log" = "https://github.com/OWNER/project-nakamoto/tree/main/docs/devlog"
+Homepage = "https://github.com/dinehcodes/project-nakamoto"
+"Dev log" = "https://github.com/dinehcodes/project-nakamoto/tree/main/docs/devlog"
 
 [tool.setuptools.packages.find]
 include = ["nakamoto*"]

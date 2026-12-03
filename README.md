@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/OWNER/project-nakamoto/actions/workflows/ci.yml"><img src="https://github.com/OWNER/project-nakamoto/actions/workflows/ci.yml/badge.svg"/></a>
+  <a href="https://github.com/dinehcodes/project-nakamoto/actions/workflows/ci.yml"><img src="https://github.com/dinehcodes/project-nakamoto/actions/workflows/ci.yml/badge.svg"/></a>
 </p>
 
 <p align="center">
@@ -107,7 +107,7 @@ More in [`docs/mathematics.md`](docs/mathematics.md) · full visual index in
 No third-party packages are required to run the core — only Python 3.11+.
 
 ```bash
-git clone https://github.com/OWNER/project-nakamoto.git
+git clone https://github.com/dinehcodes/project-nakamoto.git
 cd project-nakamoto
 
 python -m nakamoto list                       # bundled challenge curves
