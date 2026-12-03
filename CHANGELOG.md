@@ -3,6 +3,25 @@
 All notable changes to Project Nakamoto are recorded here. The format is
 loosely based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.3.2] — 2026-12-03 — Fixed-limb field + more visuals + CI
+
+### Added
+- `nakamoto-core/src/fp256.rs`: fixed-limb `[u64; 4]` secp256k1 field with
+  pseudo-Mersenne reduction. **65.3M mul/s vs 77k/s biguint = 845× faster**,
+  validated by 6 parity tests (`tests/fp256_parity.rs`). New `fieldbench` CLI.
+  Rust suite now **13 tests**.
+- `scripts/animate_bsgs.py` → `docs/img/bsgs.gif`: baby-step giant-step
+  meet-in-the-middle animation (from real points).
+- Pohlig–Hellman CRT diagram (Mermaid) in `docs/mathematics.md`.
+- CI: dedicated Rust job (`cargo fmt --check`, `clippy -D warnings`, parity
+  tests, `fieldbench`); Python job adds `count`.
+- `Makefile` (test / verify / analyze / bench / rust-test / visuals) and
+  `.editorconfig`.
+
+### Changed
+- Build-status dashboard: Phase 2 → 40%, Rust tests → 13.
+- Rust code formatted (`cargo fmt`) and clippy-clean.
+
 ## [0.3.1] — 2026-12-03 — Phase 2 scaffold + richer README
 
 ### Added

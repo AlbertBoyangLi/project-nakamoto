@@ -11,7 +11,7 @@ detail lives in [`docs/devlog/`](docs/devlog/).
 |---|---|---|---|
 | 0 | Foundation | ✅ done | dependency-free core, 4 attacks, cost model, tests |
 | 1 | Structure + scaling engine | ✅ done | weak-family screen, vOW engine, ECM, point counting, both curves validated |
-| 2 | Compiled core | 🟦 in progress (~25%) | `nakamoto-core` Rust scaffold builds + 7 parity tests green |
+| 2 | Compiled core | 🟦 in progress (~40%) | `nakamoto-core` Rust: 13 tests green; fixed-limb field **845× faster** |
 | 3 | Audit + final report | ⬜ not started | SEA point-count of qsecp1024k1; security statement |
 
 ## Timeline
@@ -58,8 +58,11 @@ gantt
 
 ### 🟦 Phase 2 — Compiled core (in progress)
 - [x] `nakamoto-core` Rust scaffold (dependency-free) + 7 parity tests
-- [ ] Fixed-limb `[u64; 4]` field for secp256k1
-- [ ] Montgomery + pseudo-Mersenne (`p = 2²⁵⁶ − 2³² − 977`) reduction
+- [x] **Fixed-limb `[u64; 4]` field** for secp256k1 with pseudo-Mersenne
+      reduction — 845× faster, 6 parity tests (`fp256.rs`)
+- [x] CI: `cargo fmt --check`, `clippy -D warnings`, parity tests
+- [ ] Wire `fp256` into the curve + rho hot loop
+- [ ] `[u64; 16]` field + Montgomery fallback for qsecp1024k1
 - [ ] Negation map + batched inversion in the compiled walk
 - [ ] `nakamoto-dp` — networked distinguished-point server with checkpointing
 - [ ] `rayon` CPU fan-out, then CUDA/HIP walk kernel (`nakamoto-gpu`)

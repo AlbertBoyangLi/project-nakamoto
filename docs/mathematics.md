@@ -64,6 +64,36 @@ about `√n` operations, where `n = ord(G)`:
 | Pollard's rho | `O(√n)` | `O(1)` | the practical record-setter |
 | Pohlig–Hellman | `O(√(largest prime factor of n))` | — | needs composite/smooth `n` |
 
+**Baby-step giant-step** makes the `√n` cost concrete by meeting in the middle
+— writing `d = i·m + j` and matching a table of baby steps `j·P` against the
+giant steps `Q − i·(mP)`:
+
+![baby-step giant-step](img/bsgs.gif)
+
+**Pohlig–Hellman** is why the *group order* matters, not just its size: if
+`n = p₁^{e₁} · p₂^{e₂} · …`, the discrete log splits into independent sub-logs
+and recombines by the Chinese Remainder Theorem, so the real cost is set by the
+*largest* prime factor of `n`:
+
+```mermaid
+flowchart TD
+    A["ECDLP in a group of order<br/>n = p₁^e₁ · p₂^e₂ · …"] --> B1["sub-DLP mod p₁^e₁"]
+    A --> B2["sub-DLP mod p₂^e₂"]
+    A --> B3["…"]
+    B1 --> C1["d ≡ d₁ (mod p₁^e₁)"]
+    B2 --> C2["d ≡ d₂ (mod p₂^e₂)"]
+    B3 --> C3["…"]
+    C1 --> D["CRT ⇒ d (mod n)"]
+    C2 --> D
+    C3 --> D
+    D --> E["cost ≈ √(largest prime factor of n)"]
+    style E fill:#193d2a,stroke:#3fb950,color:#eaeaea
+```
+
+For a secure curve `n` is prime, so Pohlig–Hellman gives nothing — which is
+exactly why Project Nakamoto *factors the order first* (see
+[`structure.py`](../nakamoto/analysis/structure.py)).
+
 The `√n` barrier is not a gap waiting to be closed by cleverer engineering;
 Shoup proved an `Ω(√p)` lower bound for discrete log in the generic group
 model. Beating it requires either (a) structure specific to the curve (a

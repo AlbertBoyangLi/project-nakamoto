@@ -25,6 +25,11 @@ Point addition `P + Q = R` and doubling `2P` drawn on the real curve
 ![group law](img/group_law.gif)
 *Reproduce: `python scripts/animate_grouplaw.py`.*
 
+## Baby-step giant-step
+Meet-in-the-middle: baby steps `j·P` tabulated against giant steps `Q − i·(mP)`.
+![bsgs](img/bsgs.gif)
+*Reproduce: `python scripts/animate_bsgs.py`.*
+
 ## Pollard's ρ
 A pseudo-random walk collapsing into its cycle; the collision solves the log.
 ![rho](img/rho_walk.gif)

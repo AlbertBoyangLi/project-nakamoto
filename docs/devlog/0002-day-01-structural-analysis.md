@@ -245,6 +245,15 @@ single inverse slower than CPython's C big-int, which is exactly the gap the
 Montgomery / fixed-limb port closes. The scaffold exists so every future
 optimisation is gated on these parity tests staying green.
 
+**Fixed-limb field landed.** `fp256.rs` is the first fast path: the secp256k1
+field as `[u64; 4]` limbs with pseudo-Mersenne reduction (`2²⁵⁶ ≡ 2³²+977`). It
+is validated bit-for-bit against the biguint reference by 6 parity tests
+(add/sub/mul/inv), and it is measured at **65.3M field multiplies/s vs 77k/s —
+845× faster** (`cargo run --release -- fieldbench`). The Rust suite is now 13
+tests; CI runs `cargo fmt --check`, `clippy -D warnings`, and the parity tests
+on every push. This is the whole Phase-2 method proven once: slow oracle, fast
+path, proof they agree, then speed.
+
 ### Visuals
 
 The README is now illustrated from the real algorithms: an animated SVG banner,

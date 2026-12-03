@@ -8,5 +8,6 @@
 pub mod biguint;
 pub mod curve;
 pub mod field;
+pub mod fp256;
 pub mod params;
 pub mod rho;

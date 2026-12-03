@@ -20,6 +20,12 @@ screening ever surfaces a reduced subgroup.
 | T3 | `nakamoto-gpu` (CUDA/HIP) | batched Montgomery, warp-parallel walks | 1–5×10⁹ /s/GPU | ~10⁵× |
 | T4 | FPGA cluster | pipelined Pollard update, on-chip DP filter | 10⁹–10¹⁰ /s/board | historical record-setters |
 
+> **Measured (T2, shipped):** the fixed-limb secp256k1 field
+> [`nakamoto-core/src/fp256.rs`](../nakamoto-core/src/fp256.rs) — `[u64; 4]`
+> with pseudo-Mersenne reduction — does **65.3M field multiplies/s** vs the
+> biguint reference's 77k/s: a measured **845×**. Validated bit-for-bit by 6
+> parity tests. Run `cargo run --release -- fieldbench`.
+
 ## 1. Montgomery arithmetic (T1→T2)
 
 Modular reduction dominates the walk. Montgomery multiplication replaces the

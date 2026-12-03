@@ -56,7 +56,9 @@ impl Curve {
             Point::Affine { x, y } => {
                 let lhs = self.fp.mul(y, y);
                 let x3 = self.fp.mul(&self.fp.mul(x, x), x);
-                let rhs = self.fp.add(&self.fp.add(&x3, &self.fp.mul(&self.a, x)), &self.b);
+                let rhs = self
+                    .fp
+                    .add(&self.fp.add(&x3, &self.fp.mul(&self.a, x)), &self.b);
                 lhs == rhs
             }
         }
@@ -103,15 +105,27 @@ impl Curve {
 
     fn to_jac(&self, p: &Point) -> Jac {
         match p {
-            Point::Infinity => Jac { x: U::one(), y: U::one(), z: U::zero() },
-            Point::Affine { x, y } => Jac { x: x.clone(), y: y.clone(), z: U::one() },
+            Point::Infinity => Jac {
+                x: U::one(),
+                y: U::one(),
+                z: U::zero(),
+            },
+            Point::Affine { x, y } => Jac {
+                x: x.clone(),
+                y: y.clone(),
+                z: U::one(),
+            },
         }
     }
 
     fn jac_double(&self, p: &Jac) -> Jac {
         let f = &self.fp;
         if p.z.is_zero() || p.y.is_zero() {
-            return Jac { x: U::one(), y: U::one(), z: U::zero() };
+            return Jac {
+                x: U::one(),
+                y: U::one(),
+                z: U::zero(),
+            };
         }
         let yy = f.mul(&p.y, &p.y);
         let s = f.mul(&U::from_u64(4), &f.mul(&p.x, &yy));
@@ -125,16 +139,28 @@ impl Curve {
         let yy2 = f.mul(&yy, &yy);
         let y3 = f.sub(&f.mul(&m, &f.sub(&s, &x3)), &f.mul(&U::from_u64(8), &yy2));
         let z3 = f.mul(&U::from_u64(2), &f.mul(&p.y, &p.z));
-        Jac { x: x3, y: y3, z: z3 }
+        Jac {
+            x: x3,
+            y: y3,
+            z: z3,
+        }
     }
 
     fn jac_add(&self, p: &Jac, q: &Jac) -> Jac {
         let f = &self.fp;
         if p.z.is_zero() {
-            return Jac { x: q.x.clone(), y: q.y.clone(), z: q.z.clone() };
+            return Jac {
+                x: q.x.clone(),
+                y: q.y.clone(),
+                z: q.z.clone(),
+            };
         }
         if q.z.is_zero() {
-            return Jac { x: p.x.clone(), y: p.y.clone(), z: p.z.clone() };
+            return Jac {
+                x: p.x.clone(),
+                y: p.y.clone(),
+                z: p.z.clone(),
+            };
         }
         let z1z1 = f.mul(&p.z, &p.z);
         let z2z2 = f.mul(&q.z, &q.z);
@@ -144,7 +170,11 @@ impl Curve {
         let s2 = f.mul(&q.y, &f.mul(&p.z, &z1z1));
         if u1 == u2 {
             if s1 != s2 {
-                return Jac { x: U::one(), y: U::one(), z: U::zero() };
+                return Jac {
+                    x: U::one(),
+                    y: U::one(),
+                    z: U::zero(),
+                };
             }
             return self.jac_double(p);
         }
@@ -156,7 +186,11 @@ impl Curve {
         let x3 = f.sub(&f.sub(&f.mul(&r, &r), &hhh), &f.mul(&U::from_u64(2), &v));
         let y3 = f.sub(&f.mul(&r, &f.sub(&v, &x3)), &f.mul(&s1, &hhh));
         let z3 = f.mul(&f.mul(&p.z, &q.z), &h);
-        Jac { x: x3, y: y3, z: z3 }
+        Jac {
+            x: x3,
+            y: y3,
+            z: z3,
+        }
     }
 
     fn jac_to_affine(&self, p: &Jac) -> Point {
@@ -176,7 +210,11 @@ impl Curve {
             return Point::Infinity;
         }
         let pj = self.to_jac(p);
-        let mut r = Jac { x: U::one(), y: U::one(), z: U::zero() };
+        let mut r = Jac {
+            x: U::one(),
+            y: U::one(),
+            z: U::zero(),
+        };
         let bl = k.bit_len();
         for i in (0..bl).rev() {
             r = self.jac_double(&r);
@@ -194,9 +232,15 @@ impl Curve {
     /// Recover a point from x (even/odd selects the root). p ≡ 3 (mod 4).
     pub fn lift_x(&self, x: &U, odd: bool) -> Option<Point> {
         let x3 = self.fp.mul(&self.fp.mul(x, x), x);
-        let rhs = self.fp.add(&self.fp.add(&x3, &self.fp.mul(&self.a, x)), &self.b);
+        let rhs = self
+            .fp
+            .add(&self.fp.add(&x3, &self.fp.mul(&self.a, x)), &self.b);
         let y = self.fp.sqrt(&rhs)?;
-        let y = if y.is_odd() != odd { self.fp.p.sub(&y) } else { y };
+        let y = if y.is_odd() != odd {
+            self.fp.p.sub(&y)
+        } else {
+            y
+        };
         Some(Point::affine(x.clone(), y))
     }
 }

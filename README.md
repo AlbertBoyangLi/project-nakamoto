@@ -12,10 +12,14 @@
 </p>
 
 <p align="center">
-  <a href="#"><img src="https://img.shields.io/badge/status-Phase%201%20·%20active-1f6feb?style=for-the-badge"/></a>
-  <a href="#"><img src="https://img.shields.io/badge/tests-103%20passing-3fb950?style=for-the-badge&logo=pytest&logoColor=white"/></a>
+  <a href="#"><img src="https://img.shields.io/badge/status-Phase%202%20·%20active-1f6feb?style=for-the-badge"/></a>
+  <a href="#"><img src="https://img.shields.io/badge/tests-103%20py%20+%2013%20rust-3fb950?style=for-the-badge&logo=pytest&logoColor=white"/></a>
   <a href="#"><img src="https://img.shields.io/badge/runtime%20deps-none-39d0d8?style=for-the-badge"/></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-black?style=for-the-badge"/></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/OWNER/project-nakamoto/actions/workflows/ci.yml"><img src="https://github.com/OWNER/project-nakamoto/actions/workflows/ci.yml/badge.svg"/></a>
 </p>
 
 <p align="center">
@@ -285,12 +289,12 @@ curve that verdict is **proven infeasibility**. Full breakdown:
 - [x] **Phase 1** — structural screen + scaling engine; both curves validated
       (secp256k1 clean; qsecp1024k1 generator repaired via lift + 1024-bit
       `n·G`); vOW engine solves real instances; `√n` law measured
-- [x] **Phase 2 scaffold** — [`nakamoto-core/`](nakamoto-core/): a
-      **dependency-free Rust** engine (own bignum, affine group law, Jacobian
-      scalar mult, Pollard's rho) that builds offline and passes 7 parity tests
-      against the Python oracle (`G` on curve, 2G known-answer, `n·G = O`, rho
-      solve). Next: Montgomery/fixed-limb arithmetic, negation map, distributed
-      `nakamoto-dp`, GPU inner loop *(scaled only if structure is found)*
+- [x] **Phase 2 (in progress)** — [`nakamoto-core/`](nakamoto-core/): a
+      **dependency-free Rust** engine that builds offline and passes **13**
+      parity tests against the Python oracle. The fixed-limb secp256k1 field
+      (`fp256.rs`, `[u64;4]` + pseudo-Mersenne reduction) is **845× faster**
+      than the reference, bit-for-bit verified. Next: wire it into the hot
+      loop, negation map, distributed `nakamoto-dp`, GPU inner loop
 - [ ] **Phase 3** — SEA point-count audit of qsecp1024k1; reproducible final report
 
 ---

@@ -46,7 +46,7 @@ impl U {
         self.limbs.is_empty()
     }
     pub fn is_odd(&self) -> bool {
-        self.limbs.first().map_or(false, |l| l & 1 == 1)
+        self.limbs.first().is_some_and(|l| l & 1 == 1)
     }
     pub fn to_u64(&self) -> u64 {
         *self.limbs.first().unwrap_or(&0)
@@ -60,7 +60,7 @@ impl U {
         let mut limbs = Vec::new();
         let mut i = s.len();
         while i > 0 {
-            let start = if i >= 16 { i - 16 } else { 0 };
+            let start = i.saturating_sub(16);
             let chunk = &s[start..i];
             let v = u64::from_str_radix(chunk, 16).expect("invalid hex");
             limbs.push(v);
@@ -84,6 +84,7 @@ impl U {
         s
     }
 
+    #[allow(clippy::should_implement_trait)]
     pub fn cmp(&self, o: &U) -> Ordering {
         if self.limbs.len() != o.limbs.len() {
             return self.limbs.len().cmp(&o.limbs.len());
@@ -103,7 +104,9 @@ impl U {
         }
     }
     pub fn bit(&self, i: usize) -> bool {
-        self.limbs.get(i / 64).map_or(false, |l| (l >> (i % 64)) & 1 == 1)
+        self.limbs
+            .get(i / 64)
+            .is_some_and(|l| (l >> (i % 64)) & 1 == 1)
     }
 
     pub fn add(&self, o: &U) -> U {

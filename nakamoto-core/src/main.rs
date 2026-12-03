@@ -9,7 +9,8 @@ use std::time::Instant;
 
 use nakamoto_core::biguint::U;
 use nakamoto_core::curve::Point;
-use nakamoto_core::{params, rho};
+use nakamoto_core::field::Fp;
+use nakamoto_core::{fp256, params, rho};
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
@@ -18,8 +19,18 @@ fn main() {
         "selftest" => selftest(),
         "demo" => demo(),
         "bench" => {
-            let secs = args.get(2).and_then(|s| s.parse::<f64>().ok()).unwrap_or(2.0);
+            let secs = args
+                .get(2)
+                .and_then(|s| s.parse::<f64>().ok())
+                .unwrap_or(2.0);
             bench(secs);
+        }
+        "fieldbench" => {
+            let secs = args
+                .get(2)
+                .and_then(|s| s.parse::<f64>().ok())
+                .unwrap_or(1.5);
+            fieldbench(secs);
         }
         other => {
             eprintln!("unknown command: {other}");
@@ -84,5 +95,43 @@ fn bench(secs: f64) {
     }
     let rate = count as f64 / start.elapsed().as_secs_f64();
     println!("  point add : {rate:>12.0} ops/s");
-    println!("  (fixed-limb Montgomery port is the next step — see README.)");
+    println!("  (run `fieldbench` to compare the biguint vs fixed-limb field.)");
+}
+
+fn fieldbench(secs: f64) {
+    println!("secp256k1 field multiply — biguint reference vs fixed-limb fp256:");
+
+    // biguint reference
+    let f = Fp::new(params::secp256k1().fp.p.clone());
+    let a_u = U::from_hex("9e3779b97f4a7c15f39cc0605cedc8341082276bf3a27251");
+    let b_u = U::from_hex("243f6a8885a308d313198a2e03707344a4093822299f31d0");
+    let mut acc_u = a_u.clone();
+    let mut n1 = 0u64;
+    let t0 = Instant::now();
+    while t0.elapsed().as_secs_f64() < secs {
+        for _ in 0..1000 {
+            acc_u = f.mul(&acc_u, &b_u);
+        }
+        n1 += 1000;
+    }
+    let r1 = n1 as f64 / t0.elapsed().as_secs_f64();
+
+    // fixed-limb fp256
+    let a = fp256::from_u(&a_u);
+    let b = fp256::from_u(&b_u);
+    let mut acc = a;
+    let mut n2 = 0u64;
+    let t1 = Instant::now();
+    while t1.elapsed().as_secs_f64() < secs {
+        for _ in 0..1000 {
+            acc = fp256::mul(&acc, &b);
+        }
+        n2 += 1000;
+    }
+    let r2 = n2 as f64 / t1.elapsed().as_secs_f64();
+    std::hint::black_box((acc_u, acc));
+
+    println!("  biguint  mul : {r1:>14.0} ops/s");
+    println!("  fp256    mul : {r2:>14.0} ops/s");
+    println!("  speed-up     : {:>13.1}x", r2 / r1);
 }
