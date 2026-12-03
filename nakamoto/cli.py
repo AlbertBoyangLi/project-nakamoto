@@ -1,0 +1,166 @@
+"""Command-line interface for Project Nakamoto.
+
+Examples
+--------
+    python -m nakamoto list
+    python -m nakamoto verify secp256k1
+    python -m nakamoto estimate secp256k1 --cores 1000000
+    python -m nakamoto solve --demo          # solve a small practice curve
+
+The ``solve`` command on a real challenge curve will *start* Pollard's rho
+and run until it is interrupted or hits its iteration cap -- it is not
+expected to finish. That is the point of the challenge, and the command is
+there so the process is real and reproducible, not theatre.
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+import time
+
+from . import __version__
+from .analysis import feasibility
+from .attacks import baby_step_giant_step, pollard_rho
+from .ec import Curve, Point, available, load
+
+
+def _cmd_list(args: argparse.Namespace) -> int:
+    print("Available challenge curves:\n")
+    for name in available():
+        c = load(name)
+        flag = "verified" if c.source_verified else "UNVERIFIED params"
+        print(
+            f"  {name:16s} {c.field_bits:>4}-bit field, "
+            f"~{c.nominal_classical_security_bits}-bit security  [{flag}]"
+        )
+    return 0
+
+
+def _cmd_verify(args: argparse.Namespace) -> int:
+    c = load(args.curve)
+    print(f"Verifying {c.name} ...")
+    ok = True
+
+    on_curve_G = c.curve.is_on_curve(c.curve.G)
+    print(f"  generator on curve: {on_curve_G}")
+    ok &= on_curve_G
+
+    on_curve_Q = c.curve.is_on_curve(c.target.Q)
+    print(f"  target Q on curve:  {on_curve_Q}")
+    ok &= on_curve_Q
+
+    if args.check_order:
+        print("  checking n*G == O (may be slow for large curves) ...")
+        identity = c.curve.multiply(c.curve.n, c.curve.G).is_infinity
+        print(f"  n*G == O:           {identity}")
+        ok &= identity
+
+    if not c.source_verified:
+        print("\n  NOTE: parameters for this curve are flagged source_verified=false.")
+        print("  Re-key them from the authoritative source before trusting a pass.")
+
+    print(f"\nResult: {'OK' if ok else 'FAILED'}")
+    return 0 if ok else 1
+
+
+def _cmd_estimate(args: argparse.Namespace) -> int:
+    c = load(args.curve)
+    print(feasibility.report(c.curve.n, label=c.name))
+    if args.cores:
+        est = feasibility.estimate(
+            c.curve.n, cores=args.cores, ops_per_core_per_sec=args.ops
+        )
+        print(
+            f"\nCustom scenario: {args.cores} cores @ {args.ops:g} op/s each "
+            f"-> {est.human_time()}"
+        )
+    return 0
+
+
+def _demo_curve() -> tuple[Curve, Point, int]:
+    """A tiny textbook curve for which solving is instant and checkable.
+
+    E: y^2 = x^3 + 2x + 2 over F_17, generator (5, 1) of order 19.
+    """
+    curve = Curve(p=17, a=2, b=2, gx=5, gy=1, n=19, h=1, name="demo-F17")
+    secret = 13
+    Q = curve.multiply(secret, curve.G)
+    return curve, Q, secret
+
+
+def _cmd_solve(args: argparse.Namespace) -> int:
+    if args.demo:
+        curve, Q, secret = _demo_curve()
+        print(f"Demo curve {curve.name}, hidden d = {secret} (for checking).")
+        t0 = time.time()
+        found = baby_step_giant_step(curve, curve.G, Q)
+        dt = time.time() - t0
+        print(f"BSGS recovered d = {found} in {dt*1e3:.2f} ms")
+        found_rho = pollard_rho(curve, curve.G, Q)
+        print(f"Pollard rho recovered d = {found_rho}")
+        ok = found == secret and found_rho == secret
+        print(f"\nResult: {'OK' if ok else 'MISMATCH'}")
+        return 0 if ok else 1
+
+    c = load(args.curve)
+    print(f"Attempting Pollard's rho on {c.name} (~{c.curve.n.bit_length()}-bit order).")
+    print("This is not expected to terminate; Ctrl-C to stop.\n")
+    est = feasibility.estimate(c.curve.n, cores=1, ops_per_core_per_sec=1e4)
+    print(f"Expected time on this single pure-Python core: {est.human_time()}")
+    print("(See docs/feasibility.md for why. Running anyway, time-boxed.)\n")
+    found = pollard_rho(
+        c.curve, c.curve.G, c.target.Q, max_iterations=args.max_iterations
+    )
+    if found is None:
+        print(f"No solution within {args.max_iterations} iterations (as expected).")
+        return 0
+    print(f"!!! Recovered d = {found}")
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(
+        prog="nakamoto", description="K1 ECDLP challenge toolkit (Project Nakamoto)"
+    )
+    p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    sub = p.add_subparsers(dest="command", required=True)
+
+    sub.add_parser("list", help="list bundled challenge curves").set_defaults(
+        func=_cmd_list
+    )
+
+    pv = sub.add_parser("verify", help="check published parameters are consistent")
+    pv.add_argument("curve")
+    pv.add_argument(
+        "--check-order",
+        action="store_true",
+        help="also verify n*G == O (slow on big curves)",
+    )
+    pv.set_defaults(func=_cmd_verify)
+
+    pe = sub.add_parser("estimate", help="estimate attack cost")
+    pe.add_argument("curve")
+    pe.add_argument("--cores", type=int, default=0, help="custom core count")
+    pe.add_argument("--ops", type=float, default=1e7, help="ops/sec/core")
+    pe.set_defaults(func=_cmd_estimate)
+
+    ps = sub.add_parser("solve", help="run an attack (demo curve, or time-boxed real)")
+    ps.add_argument("curve", nargs="?", default=None)
+    ps.add_argument("--demo", action="store_true", help="solve the small demo curve")
+    ps.add_argument("--max-iterations", type=int, default=1_000_000)
+    ps.set_defaults(func=_cmd_solve)
+
+    return p
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    if getattr(args, "command", None) == "solve" and not args.demo and not args.curve:
+        print("solve: provide a curve name or --demo", file=sys.stderr)
+        return 2
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

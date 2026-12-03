@@ -1,0 +1,2 @@
+# Development-only dependencies. The runtime core needs none of these.
+pytest>=7

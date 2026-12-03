@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "project-nakamoto"
+version = "0.1.0"
+description = "An open, honest attempt at the K1 classical ECDLP challenge (secp256k1 / qsecp1024k1)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Project Nakamoto contributors" }]
+keywords = ["ecdlp", "secp256k1", "elliptic-curve", "cryptanalysis", "pollard-rho"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Topic :: Security :: Cryptography",
+    "Intended Audience :: Science/Research",
+]
+dependencies = []  # the core is intentionally dependency-free
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+nakamoto = "nakamoto.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/OWNER/project-nakamoto"
+"Dev log" = "https://github.com/OWNER/project-nakamoto/tree/main/docs/devlog"
+
+[tool.setuptools.packages.find]
+include = ["nakamoto*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
