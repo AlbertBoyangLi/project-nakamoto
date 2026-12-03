@@ -249,7 +249,13 @@ optimisation is gated on these parity tests staying green.
 
 The README is now illustrated from the real algorithms: an animated SVG banner,
 a typed-terminal CLI cast, and GIFs of the ρ-walk and the distinguished-points
-search (`scripts/animate.py`, `scripts/terminal_cast.py`).
+search (`scripts/animate.py`, `scripts/terminal_cast.py`). Added since: an
+animated **group-law** GIF (chord-and-tangent addition and doubling on
+`y²=x³+7`, `scripts/animate_grouplaw.py`), an animated **√n "wall"** of attack
+cost (`scripts/animate_wall.py`), a live **build-status dashboard**
+(`docs/img/status.svg`), a detailed [`ROADMAP.md`](../../ROADMAP.md) with a
+timeline, and a [visual gallery](../gallery.md). Everything is generated from
+the project's own code or hand-written as animated SVG.
 
 ## Day 1 tally
 

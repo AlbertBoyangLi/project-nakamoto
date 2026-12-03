@@ -16,6 +16,12 @@ loosely based on [Keep a Changelog](https://keepachangelog.com/).
   animated README visuals produced from the real algorithms.
 - README rebuilt: animated banner, terminal + attack GIFs, tech-stack logo
   badges, feature grid, inline Mermaid pipeline, cost table.
+- More visuals: animated group-law (chord-and-tangent) GIF
+  (`scripts/animate_grouplaw.py`), animated √n "wall" of attack cost
+  (`scripts/animate_wall.py`), and an animated SVG build-status dashboard
+  (`docs/img/status.svg`).
+- `ROADMAP.md` (status board + Mermaid timeline + milestone checklists) and
+  `docs/gallery.md` (index of every visual with reproduction commands).
 
 ## [0.3.0] — 2026-12-03 — Phase 1: Full attack & analysis engine
 

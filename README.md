@@ -53,6 +53,18 @@ hit — built to be **correct, reproducible, and honest**.
 
 ---
 
+## 📊 Build status
+
+<p align="center"><img src="docs/img/status.svg" alt="build status" width="96%"/></p>
+
+<p align="center">
+  <b>Phase 1 complete · Phase 2 underway.</b> Full milestones and timeline in
+  <a href="ROADMAP.md">ROADMAP.md</a> · the day-by-day trail in
+  <a href="docs/devlog/">docs/devlog/</a>.
+</p>
+
+---
+
 ## 🎬 The attacks, animated
 
 <table>
@@ -72,6 +84,17 @@ hit — built to be **correct, reproducible, and honest**.
 
 Both GIFs are produced from the *real* algorithms in this repo
 (`scripts/animate.py`), not mock-ups.
+
+### The group law they run on
+
+Every attack is just repeated point addition. Here is the chord-and-tangent
+rule on the challenge's own curve `y² = x³ + 7` — addition `P + Q = R`, then
+doubling `2P`:
+
+<p align="center"><img src="docs/img/group_law.gif" alt="elliptic curve group law" width="60%"/></p>
+
+More in [`docs/mathematics.md`](docs/mathematics.md) · full visual index in
+[`docs/gallery.md`](docs/gallery.md).
 
 ---
 
@@ -231,11 +254,15 @@ nakamoto-core/  Phase-2 Rust engine scaffold (dependency-free; mirrors Python)
 | [`benchmarks.md`](docs/benchmarks.md) | Measured √n scaling law and throughput |
 | [`resources.md`](docs/resources.md) | Hardware, tooling and an honest budget |
 | [`acceleration.md`](docs/acceleration.md) | Fast-arithmetic and hardware roadmap |
+| [`gallery.md`](docs/gallery.md) | Every animation & diagram, with how to reproduce |
+| [`ROADMAP.md`](ROADMAP.md) | Milestones, timeline, live status board |
 | [`devlog/`](docs/devlog/) | The running build log |
 
 ---
 
 ## 💰 What it would cost — and why that's the finding
+
+<p align="center"><img src="docs/img/feasibility_wall.gif" alt="the √n wall" width="78%"/></p>
 
 <table>
 <tr><th>Target</th><th>Work √n</th><th>Rough cost (GPU spot)</th><th>Verdict</th></tr>

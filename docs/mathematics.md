@@ -21,6 +21,8 @@ group. The group operation is the classic chord-and-tangent rule:
   point whose reflection in the x-axis is `P + Q`.
 - To double `P`, use the tangent at `P` instead.
 
+![group law](img/group_law.gif)
+
 In coordinates, with slope `s`:
 
 ```
