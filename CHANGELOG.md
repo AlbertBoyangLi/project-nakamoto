@@ -3,6 +3,20 @@
 All notable changes to Project Nakamoto are recorded here. The format is
 loosely based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.3.1] — 2026-12-03 — Phase 2 scaffold + richer README
+
+### Added
+- `nakamoto-core/`: a **dependency-free Rust** engine scaffold — own
+  arbitrary-precision integer (`biguint.rs`), `F_p` arithmetic, affine group
+  law, Jacobian scalar multiplication, and Pollard's rho. Builds and tests
+  offline; **7 parity tests pass** (G on curve, 2G SEC2 known-answer, n·G = O,
+  rho recovers a known log, divmod round-trip). CLI: `selftest | demo | bench`.
+- `scripts/terminal_cast.py` + `docs/img/terminal.gif`: animated CLI demo.
+- `scripts/animate.py` + `docs/img/{banner.svg,rho_walk.gif,dp_search.gif}`:
+  animated README visuals produced from the real algorithms.
+- README rebuilt: animated banner, terminal + attack GIFs, tech-stack logo
+  badges, feature grid, inline Mermaid pipeline, cost table.
+
 ## [0.3.0] — 2026-12-03 — Phase 1: Full attack & analysis engine
 
 ### Added

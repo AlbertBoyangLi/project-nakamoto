@@ -230,6 +230,27 @@ code so the method is complete and tested end to end rather than sketched:
 
 New CLI verbs: `count` (independent `#E`), and `solve --method {rho,neg,dp,pdp}`.
 
+### Phase-2 scaffold: `nakamoto-core` (Rust)
+
+To make the acceleration roadmap concrete, Day 1 also lands the Rust engine
+scaffold in [`nakamoto-core/`](../../nakamoto-core/). It is **dependency-free**
+— a small arbitrary-precision integer (`biguint.rs`) underpins `F_p` arithmetic,
+the affine group law, Jacobian scalar multiplication, and Pollard's rho — so it
+builds and tests fully offline. Its 7 parity tests pass against the Python
+oracle: `G` on curve, the SEC2 known-answer for `2G`, the full 256-bit
+`n·G = O`, and a Pollard-rho solve on the demo curve.
+
+It is correctness-first, not fast yet: the naive schoolbook bignum makes a
+single inverse slower than CPython's C big-int, which is exactly the gap the
+Montgomery / fixed-limb port closes. The scaffold exists so every future
+optimisation is gated on these parity tests staying green.
+
+### Visuals
+
+The README is now illustrated from the real algorithms: an animated SVG banner,
+a typed-terminal CLI cast, and GIFs of the ρ-walk and the distinguished-points
+search (`scripts/animate.py`, `scripts/terminal_cast.py`).
+
 ## Day 1 tally
 
 - +11 modules (`distinguished_points`, `dp_parallel`, `negation_map`,

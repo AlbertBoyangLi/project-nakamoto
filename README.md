@@ -91,13 +91,9 @@ python -m nakamoto estimate secp256k1         # honest cost of a generic attack
 python -m nakamoto solve   practice-18 --method dp  # solve a real instance
 ```
 
-```text
-$ python -m nakamoto verify secp256k1 --check-order
-  generator on curve: True
-  target Q on curve:  True
-  n*G == O:           True
-Result: OK
-```
+<p align="center">
+  <img src="docs/img/terminal.gif" alt="nakamoto CLI demo" width="78%"/>
+</p>
 
 ---
 
@@ -198,6 +194,7 @@ benchmarks/   scaling & throughput harness + results
 scripts/      validators · generator recovery · practice-curve gen · animate
 docs/         challenge · mathematics · approach · architecture · feasibility ·
               benchmarks · resources · acceleration · devlog/
+nakamoto-core/  Phase-2 Rust engine scaffold (dependency-free; mirrors Python)
 ```
 
 ---
@@ -261,8 +258,12 @@ curve that verdict is **proven infeasibility**. Full breakdown:
 - [x] **Phase 1** — structural screen + scaling engine; both curves validated
       (secp256k1 clean; qsecp1024k1 generator repaired via lift + 1024-bit
       `n·G`); vOW engine solves real instances; `√n` law measured
-- [ ] **Phase 2** — `nakamoto-core` (Rust + Montgomery), negation-map + batched
-      inversion, distributed `nakamoto-dp`, GPU inner loop *(only if structure is found)*
+- [x] **Phase 2 scaffold** — [`nakamoto-core/`](nakamoto-core/): a
+      **dependency-free Rust** engine (own bignum, affine group law, Jacobian
+      scalar mult, Pollard's rho) that builds offline and passes 7 parity tests
+      against the Python oracle (`G` on curve, 2G known-answer, `n·G = O`, rho
+      solve). Next: Montgomery/fixed-limb arithmetic, negation map, distributed
+      `nakamoto-dp`, GPU inner loop *(scaled only if structure is found)*
 - [ ] **Phase 3** — SEA point-count audit of qsecp1024k1; reproducible final report
 
 ---

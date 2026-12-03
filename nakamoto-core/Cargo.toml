@@ -1,0 +1,18 @@
+[package]
+name = "nakamoto-core"
+version = "0.1.0"
+edition = "2021"
+description = "Phase-2 compiled core for Project Nakamoto — correctness-first ECDLP engine that mirrors the Python reference."
+license = "MIT"
+
+[dependencies]
+# Intentionally none — dependency-free so it builds and tests fully offline.
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+
+[[bin]]
+name = "nakamoto-core"
+path = "src/main.rs"

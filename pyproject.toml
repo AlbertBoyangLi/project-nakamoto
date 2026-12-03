@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "project-nakamoto"
-version = "0.3.0"
+version = "0.3.1"
 description = "An open, honest attempt at the K1 classical ECDLP challenge (secp256k1 / qsecp1024k1)."
 readme = "README.md"
 requires-python = ">=3.11"
