@@ -36,3 +36,4 @@ jobs:
           python -m nakamoto list
           python -m nakamoto solve --demo
           python -m nakamoto estimate secp256k1
+          python -m nakamoto analyze secp256k1

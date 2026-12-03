@@ -21,6 +21,7 @@ import time
 
 from . import __version__
 from .analysis import feasibility
+from .analysis import structure as structure_analysis
 from .attacks import baby_step_giant_step, pollard_rho
 from .ec import Curve, Point, available, load
 
@@ -76,6 +77,20 @@ def _cmd_estimate(args: argparse.Namespace) -> int:
             f"-> {est.human_time()}"
         )
     return 0
+
+
+def _cmd_analyze(args: argparse.Namespace) -> int:
+    c = load(args.curve)
+    if not c.source_verified:
+        print(
+            f"NOTE: {c.name} parameters are flagged source_verified=false; "
+            "treat the analysis below as provisional.\n"
+        )
+    report = structure_analysis.analyze(
+        c, trial_bound=args.trial_bound, embedding_cap=args.embedding_cap
+    )
+    print(report.render())
+    return 1 if report.structurally_weak else 0
 
 
 def _demo_curve() -> tuple[Curve, Point, int]:
@@ -144,6 +159,12 @@ def build_parser() -> argparse.ArgumentParser:
     pe.add_argument("--cores", type=int, default=0, help="custom core count")
     pe.add_argument("--ops", type=float, default=1e7, help="ops/sec/core")
     pe.set_defaults(func=_cmd_estimate)
+
+    pa = sub.add_parser("analyze", help="screen a curve for structural weaknesses")
+    pa.add_argument("curve")
+    pa.add_argument("--trial-bound", type=int, default=1_000_000)
+    pa.add_argument("--embedding-cap", type=int, default=200)
+    pa.set_defaults(func=_cmd_analyze)
 
     ps = sub.add_parser("solve", help="run an attack (demo curve, or time-boxed real)")
     ps.add_argument("curve", nargs="?", default=None)

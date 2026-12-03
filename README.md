@@ -11,9 +11,9 @@ security) — using only classical computation and our own software.
 [![CI](https://github.com/OWNER/project-nakamoto/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/project-nakamoto/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![Dependencies](https://img.shields.io/badge/runtime%20deps-none-brightgreen)
-![Tests](https://img.shields.io/badge/tests-38%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-48%20passing-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-black)
-![Status](https://img.shields.io/badge/phase-0%20foundation-orange)
+![Status](https://img.shields.io/badge/phase-1%20structural%20analysis-orange)
 
 </div>
 
@@ -57,6 +57,9 @@ python -m nakamoto verify secp256k1 --check-order
 # See the honest cost of a generic attack
 python -m nakamoto estimate secp256k1
 
+# Screen a curve for structural weaknesses (the only classical lever)
+python -m nakamoto analyze secp256k1
+
 # Prove the attacks work — solve a small textbook curve instantly
 python -m nakamoto solve --demo
 ```
@@ -85,7 +88,10 @@ project-nakamoto/
 │   │   ├── baby_step_giant_step.py
 │   │   ├── pollard_rho.py
 │   │   └── pohlig_hellman.py
-│   ├── analysis/            #   feasibility & cost modelling
+│   ├── analysis/            #   feasibility, factoring & structural screening
+│   │   ├── feasibility.py   #     cost model (operations -> years)
+│   │   ├── factoring.py     #     Miller–Rabin, rho/Brent, p−1, factorize
+│   │   └── structure.py     #     anomalous / supersingular / embedding degree
 │   └── cli.py               #   `python -m nakamoto ...`
 ├── data/                    # challenge parameters as JSON (source of truth)
 ├── tests/                   # pytest suite (small curves, known answers)
@@ -135,8 +141,10 @@ attack against known discrete logs.
 ## Roadmap
 
 - [x] **Phase 0** — correct dependency-free core, validators, cost model, tests
-- [ ] **Phase 1** — re-verify qsecp1024k1; factor orders; screen for curve
-      pathologies
+- [x] **Phase 1 (in progress)** — structural screening shipped; secp256k1
+      confirmed structurally clean (prime order, not anomalous/supersingular,
+      huge embedding degree). qsecp1024k1 narrowed to an isolated `G`
+      transcription error (`p`, `b`, `n`, `Q` all validate)
 - [ ] **Phase 2** — compiled Pollard's-rho core; parallel distinguished-points
       search; GPU inner loop (only if Phase 1 finds structure)
 - [ ] **Phase 3** — reproducible final report and security statement per curve

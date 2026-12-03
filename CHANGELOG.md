@@ -3,6 +3,25 @@
 All notable changes to Project Nakamoto are recorded here. The format is
 loosely based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.2.0] — 2026-12-03 — Phase 1: Structural analysis
+
+### Added
+- `nakamoto/analysis/factoring.py`: Miller–Rabin primality, trial division,
+  Brent's rho, Pollard `p−1`, and a budgeted `factorize` driver.
+- `nakamoto/analysis/structure.py`: trace of Frobenius, Hasse check, order
+  primality/factorization, and anomalous / supersingular / embedding-degree
+  screening with a single `analyze()` verdict.
+- CLI `analyze` subcommand.
+- 10 new tests (factoring + structure), suite now at 48.
+- Dev log 0002 (Day 1).
+
+### Findings
+- secp256k1: order confirmed prime; not anomalous; not supersingular;
+  embedding degree > 200. No structural weakness — generic `√n` wall stands.
+- qsecp1024k1 (provisional): `p`, `b`, `n`, `Q` validate; `G` has an isolated
+  transcription error (not on curve). Order tests prime and consistent with
+  the Hasse bound.
+
 ## [0.1.0] — 2026-12-03 — Phase 0: Foundation
 
 ### Added
