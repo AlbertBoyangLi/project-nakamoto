@@ -5,6 +5,8 @@
 //!   demo            solve a tiny curve end to end with Pollard's rho
 //!   bench [SECS]    measure pure group-op throughput on secp256k1
 
+#![allow(clippy::needless_range_loop)]
+
 use std::time::Instant;
 
 use nakamoto_core::biguint::U;
