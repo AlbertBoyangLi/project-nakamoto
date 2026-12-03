@@ -22,7 +22,7 @@ treated as a bug.
 ```bash
 cd nakamoto-core
 
-cargo test --release                # 13 parity tests against the Python reference
+cargo test --release                # 16 parity tests against the Python reference
 cargo run  --release -- selftest    # validate secp256k1
 cargo run  --release -- demo        # solve a tiny curve with Pollard's rho
 cargo run  --release -- bench 3     # group-op throughput (biguint path)
@@ -60,8 +60,20 @@ secp256k1 field multiply - biguint reference vs fixed-limb fp256:
   speed-up     :           845.1x
 ```
 
-Still to do: use `fp256` in the curve and rho hot loop, add the negation map
-and batched inversion, and multithread the distinguished-points search.
+The same field drives the group law. `src/ec256.rs` is the secp256k1 Jacobian
+scalar multiplication over `fp256`, checked against `curve.rs` on random
+scalars. A full `k*G` is about 617 times faster than the reference curve:
+
+```text
+$ cargo run --release -- curvebench
+secp256k1 scalar multiplication k*G - biguint curve vs fp256 curve:
+  biguint curve :           14 scalar-mul/s
+  fp256   curve :         8872 scalar-mul/s
+  speed-up      :        617.3x
+```
+
+Still to do: add the negation map and batched inversion, use the fast curve in
+the rho walk, and multithread the distinguished-points search.
 
 ## Layout
 
@@ -69,14 +81,16 @@ and batched inversion, and multithread the distinguished-points search.
 src/
   biguint.rs  arbitrary-precision unsigned integer (reference)
   fp256.rs    fixed-limb [u64;4] secp256k1 field, pseudo-Mersenne reduction
+  ec256.rs    secp256k1 group law over fp256 (Jacobian scalar mul)
   field.rs    F_p arithmetic (add/sub/mul/inv/sqrt), mirrors field.py
   curve.rs    group law (affine) + Jacobian scalar mul + lift_x, mirrors curve.py
   params.rs   secp256k1 constants + K1 target; demo curve
   rho.rs      r-adding Pollard's rho (Floyd), mirrors pollard_rho.py
-  main.rs     CLI: selftest | demo | bench | fieldbench
+  main.rs     CLI: selftest | demo | bench | fieldbench | curvebench
 tests/
   reference.rs     7 tests (G on curve, 2G known-answer, n*G=O, rho solve, ...)
   fp256_parity.rs  6 tests: fixed-limb field equals biguint field
+  ec256_parity.rs  3 tests: fixed-limb curve equals biguint curve
 ```
 
 ## Remaining work
@@ -86,7 +100,9 @@ Each item keeps the parity tests green. Target rates are in
 
 - [x] Fixed-limb secp256k1 field (`fp256.rs`), pseudo-Mersenne reduction, 845x
       faster, parity-tested. Next: `[u64; 16]` for qsecp1024k1.
-- [ ] Use `fp256` in the curve and rho hot loop.
+- [x] secp256k1 group law over `fp256` (`ec256.rs`): scalar multiplication 617x
+      faster, parity-tested against the reference curve.
+- [ ] Use the fast curve in the rho walk.
 - [ ] Montgomery multiplication as the general-modulus fallback for qsecp1024k1.
 - [ ] Batched inversion (Montgomery's trick) across parallel walks.
 - [ ] Negation map, walking on `{P, -P}` classes, with fruitless-cycle escapes.

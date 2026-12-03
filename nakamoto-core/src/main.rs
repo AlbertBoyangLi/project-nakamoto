@@ -10,7 +10,7 @@ use std::time::Instant;
 use nakamoto_core::biguint::U;
 use nakamoto_core::curve::Point;
 use nakamoto_core::field::Fp;
-use nakamoto_core::{fp256, params, rho};
+use nakamoto_core::{ec256, fp256, params, rho};
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
@@ -32,9 +32,16 @@ fn main() {
                 .unwrap_or(1.5);
             fieldbench(secs);
         }
+        "curvebench" => {
+            let secs = args
+                .get(2)
+                .and_then(|s| s.parse::<f64>().ok())
+                .unwrap_or(1.5);
+            curvebench(secs);
+        }
         other => {
             eprintln!("unknown command: {other}");
-            eprintln!("usage: nakamoto-core [selftest|demo|bench SECS]");
+            eprintln!("usage: nakamoto-core [selftest|demo|bench|fieldbench|curvebench SECS]");
             std::process::exit(2);
         }
     }
@@ -134,4 +141,39 @@ fn fieldbench(secs: f64) {
     println!("  biguint  mul : {r1:>14.0} ops/s");
     println!("  fp256    mul : {r2:>14.0} ops/s");
     println!("  speed-up     : {:>13.1}x", r2 / r1);
+}
+
+fn curvebench(secs: f64) {
+    println!("secp256k1 scalar multiplication k*G - biguint curve vs fp256 curve:");
+
+    let k_u = U::from_hex("9e3779b97f4a7c15f39cc0605cedc8341082276bf3a27251243f6a8885a308d3");
+    let c = params::secp256k1();
+
+    // reference curve (biguint, Jacobian internally)
+    let mut n1 = 0u64;
+    let t0 = Instant::now();
+    while t0.elapsed().as_secs_f64() < secs {
+        for _ in 0..50 {
+            std::hint::black_box(c.mul_g(&k_u));
+        }
+        n1 += 50;
+    }
+    let r1 = n1 as f64 / t0.elapsed().as_secs_f64();
+
+    // fixed-limb curve
+    let (gx, gy) = ec256::generator();
+    let k = fp256::from_u(&k_u);
+    let mut n2 = 0u64;
+    let t1 = Instant::now();
+    while t1.elapsed().as_secs_f64() < secs {
+        for _ in 0..50 {
+            std::hint::black_box(ec256::scalar_mul(&k, &gx, &gy));
+        }
+        n2 += 50;
+    }
+    let r2 = n2 as f64 / t1.elapsed().as_secs_f64();
+
+    println!("  biguint curve : {r1:>12.0} scalar-mul/s");
+    println!("  fp256   curve : {r2:>12.0} scalar-mul/s");
+    println!("  speed-up      : {:>11.1}x", r2 / r1);
 }

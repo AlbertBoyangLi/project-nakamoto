@@ -72,5 +72,21 @@ and the expected multipliers, are tracked in
 | T3 | CUDA batch (`nakamoto-gpu`) | ~1-5x10⁹ /s/GPU | ~10⁵x |
 
 Every tier is validated against this Python oracle before its numbers are
-trusted - a faster engine that disagrees with the reference on one curve is a
-bug, not a result.
+trusted: a faster engine that disagrees with the reference on one curve is a
+bug.
+
+## 4. Rust engine, measured
+
+The Rust core (`nakamoto-core`) is dependency-free. Its fixed-limb secp256k1
+field and the group law built on it are checked bit-for-bit against the
+big-integer reference, and measured with `fieldbench` and `curvebench`:
+
+| Operation | biguint reference | fixed-limb (fp256 / ec256) | Speed-up |
+|---|---|---|---|
+| Field multiply | ~77,000 /s | ~65,300,000 /s | ~845x |
+| Scalar multiply `k*G` | ~14 /s | ~8,900 /s | ~617x |
+
+The field path uses pseudo-Mersenne reduction (`2^256 = 2^32 + 977 mod p`); the
+curve path is Jacobian scalar multiplication over that field. The remaining
+engineering (negation map, batched inversion, the fast curve inside the rho
+walk, multithreading) is tracked in [acceleration.md](acceleration.md).

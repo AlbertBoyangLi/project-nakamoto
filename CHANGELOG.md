@@ -3,6 +3,20 @@
 All notable changes to Project Nakamoto are recorded here. The format is
 loosely based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.3.3] - 2026-12-03 - Fast curve, more README tables
+
+### Added
+- `nakamoto-core/src/ec256.rs`: secp256k1 group law over the fixed-limb field
+  (Jacobian scalar multiplication). A full `k*G` is about 617x faster than the
+  big-integer reference curve, checked against it by three parity tests
+  (`ec256_parity.rs`). New `curvebench` CLI. Rust suite now 16 tests.
+- README: command-reference table, algorithms table (with time and space
+  cost), curves table, and a field/scalar performance table.
+- benchmarks.md: measured Rust engine section.
+
+### Changed
+- Status dashboard: Phase 2 at 50%, 16 Rust tests.
+
 ## [0.3.2] - 2026-12-03 - Fixed-limb field + more visuals + CI
 
 ### Added

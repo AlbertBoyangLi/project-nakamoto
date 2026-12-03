@@ -6,7 +6,7 @@
   <a href="https://github.com/dinehcodes/project-nakamoto/actions/workflows/ci.yml"><img src="https://github.com/dinehcodes/project-nakamoto/actions/workflows/ci.yml/badge.svg"/></a>
   <img src="https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white"/>
   <img src="https://img.shields.io/badge/rust-stable-000000?logo=rust&logoColor=white"/>
-  <img src="https://img.shields.io/badge/tests-103%20py%20%2F%2013%20rust-3fb950"/>
+  <img src="https://img.shields.io/badge/tests-103%20py%20%2F%2016%20rust-3fb950"/>
   <img src="https://img.shields.io/badge/runtime%20deps-none-39d0d8"/>
   <img src="https://img.shields.io/badge/license-MIT-black"/>
 </p>
@@ -52,6 +52,18 @@ python -m nakamoto solve   practice-18 --method dp
 
 <p align="center"><img src="docs/img/terminal.gif" alt="nakamoto CLI" width="78%"/></p>
 
+### Command reference
+
+| Command | What it does |
+|---|---|
+| `list [--practice]` | List the bundled challenge curves (and practice curves) |
+| `verify <curve> [--check-order]` | Check that G and Q are on the curve, optionally that n*G = O |
+| `analyze <curve>` | Screen for structural weaknesses (order, anomalous, supersingular, embedding degree) |
+| `count <curve>` | Count the curve order independently (Shanks-Mestre), small fields only |
+| `estimate <curve> [--cores N]` | Estimate the cost of a generic attack |
+| `solve <curve> --method {rho,neg,dp,pdp}` | Run a solver on a practice curve or (time-boxed) a real one |
+| `solve --demo` | Solve a textbook curve to confirm the attacks work |
+
 ## What is in the repository
 
 ```
@@ -71,6 +83,36 @@ scripts/         validators, generator recovery, practice-curve and figure gen
 docs/            challenge, mathematics, approach, architecture, feasibility,
                  benchmarks, resources, acceleration, gallery, devlog
 ```
+
+## Algorithms
+
+The generic attacks and the structural checks, with their cost on a group of
+order n. Generic discrete-log methods cannot do better than about the square
+root of n; the structural checks are the only way an instance becomes cheaper
+than that.
+
+| Method | Time | Space | Notes |
+|---|---|---|---|
+| Brute force | O(n) | O(1) | baseline, hopeless |
+| Baby-step giant-step | O(sqrt n) | O(sqrt n) | memory bound at scale |
+| Pollard's rho | O(sqrt n) | O(1) | the practical generic method |
+| Pollard's rho, negation map | O(sqrt n) / sqrt 2 | O(1) | walk on {P, -P} classes |
+| Distinguished points (vOW) | O(sqrt n) total | O(theta sqrt n) | near-linear parallel speed-up |
+| Pohlig-Hellman | O(sqrt largest prime factor) | - | only helps on a composite order |
+| ECM (order factoring) | sub-exponential | - | finds medium factors of n |
+| Anomalous (Smart/SSSA) | polynomial | - | applies only if #E = p |
+| MOV / Frey-Ruck | sub-exponential in F_p^k | - | applies only if embedding degree k is small |
+
+## Curves
+
+| Curve | Field | Order n | Cofactor | Security | Status |
+|---|---|---|---|---|---|
+| secp256k1 | 256-bit | prime | 1 | 128-bit | validated; no structural weakness |
+| qsecp1024k1 | 1024-bit | prime (tested) | 1 | 512-bit | validated after generator repair; no structural weakness |
+
+Both are of the form `y^2 = x^3 + 7`. The qsecp1024k1 generator was off the
+curve in the published image (one truncated coordinate); it was recovered by
+lifting its x-coordinate and confirmed with a full 1024-bit `n*G = O`.
 
 ## Method
 
@@ -105,9 +147,16 @@ concrete.
 <p align="center"><img src="docs/img/rho_scaling.png" alt="rho scaling" width="68%"/></p>
 
 On the Rust side, the fixed-limb secp256k1 field (`[u64;4]` with pseudo-Mersenne
-reduction) runs field multiplication about 845 times faster than the big-integer
-reference, and is checked bit-for-bit against it by six parity tests. Run
-`cargo run --release -- fieldbench` to reproduce.
+reduction) replaces the big-integer reference in the group law. Both paths are
+checked bit-for-bit against each other by the parity tests. The measured
+speed-up:
+
+| Operation | biguint reference | fixed-limb (fp256) | Speed-up |
+|---|---|---|---|
+| Field multiply | ~77k ops/s | ~65M ops/s | ~845x |
+| Scalar multiply k*G | ~14 /s | ~8.9k /s | ~617x |
+
+Reproduce with `cargo run --release -- fieldbench` and `curvebench`.
 
 Numbers and reproduction steps are in [docs/benchmarks.md](docs/benchmarks.md).
 Every figure in the repository is generated from the code; the index is in

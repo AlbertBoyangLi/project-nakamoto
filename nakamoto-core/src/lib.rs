@@ -7,6 +7,7 @@
 
 pub mod biguint;
 pub mod curve;
+pub mod ec256;
 pub mod field;
 pub mod fp256;
 pub mod params;

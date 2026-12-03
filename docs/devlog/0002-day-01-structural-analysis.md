@@ -254,6 +254,12 @@ tests; CI runs `cargo fmt --check`, `clippy -D warnings`, and the parity tests
 on every push. The approach for Phase 2 is set: keep the reference, build the
 fast path, and check that they agree before trusting it.
 
+The fixed-limb field now drives the group law too. `ec256.rs` implements the
+secp256k1 Jacobian scalar multiplication over `fp256`, checked against the
+reference curve on random scalars, the 2G known-answer, and `n*G = O`. A full
+`k*G` measures about 617x faster than the big-integer curve (14 vs 8,900 scalar
+multiplications per second). The Rust suite is now 16 tests.
+
 ### Visuals
 
 The README is now illustrated from the real algorithms: an animated SVG banner,
