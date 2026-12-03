@@ -55,7 +55,7 @@
     </g>
     <g transform="translate(272,308)">
       <rect width="222" height="96" rx="8" fill="#161b22" stroke="#30363d"/>
-      <text x="18" y="40" font-size="34" font-weight="800" fill="#f0883e">16</text>
+      <text x="18" y="40" font-size="34" font-weight="800" fill="#f0883e">17</text>
       <text x="18" y="68" font-size="14" fill="#8b949e">Rust parity tests</text>
     </g>
     <g transform="translate(510,308)">

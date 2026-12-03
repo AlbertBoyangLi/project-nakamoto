@@ -140,6 +140,31 @@ pub fn scalar_mul(k: &Fe, px: &Fe, py: &Fe) -> Option<(Fe, Fe)> {
     Some((fp256::mul(&r.x, &zinv2), fp256::mul(&r.y, &zinv3)))
 }
 
+/// Affine point addition (a = 0). `None` is the identity. This is the single
+/// operation a Pollard-rho step performs, so its cost sets the walk rate.
+pub fn add_affine(p: Option<(Fe, Fe)>, q: &(Fe, Fe)) -> Option<(Fe, Fe)> {
+    let (x1, y1) = match p {
+        None => return Some(*q),
+        Some(v) => v,
+    };
+    let (x2, y2) = *q;
+    if x1 == x2 {
+        if is_zero(&fp256::add(&y1, &y2)) {
+            return None; // P + (-P)
+        }
+        // doubling: s = 3 x1^2 / (2 y1)
+        let s = fp256::mul(&m3(&fp256::sqr(&x1)), &fp256::inv(&m2(&y1)));
+        let x3 = fp256::sub(&fp256::sqr(&s), &m2(&x1));
+        let y3 = fp256::sub(&fp256::mul(&s, &fp256::sub(&x1, &x3)), &y1);
+        return Some((x3, y3));
+    }
+    // chord: s = (y2 - y1) / (x2 - x1)
+    let s = fp256::mul(&fp256::sub(&y2, &y1), &fp256::inv(&fp256::sub(&x2, &x1)));
+    let x3 = fp256::sub(&fp256::sub(&fp256::sqr(&s), &x1), &x2);
+    let y3 = fp256::sub(&fp256::mul(&s, &fp256::sub(&x1, &x3)), &y1);
+    Some((x3, y3))
+}
+
 /// The secp256k1 generator in fixed-limb form.
 pub fn generator() -> (Fe, Fe) {
     let c = params::secp256k1();

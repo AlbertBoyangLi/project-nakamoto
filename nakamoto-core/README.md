@@ -22,7 +22,7 @@ treated as a bug.
 ```bash
 cd nakamoto-core
 
-cargo test --release                # 16 parity tests against the Python reference
+cargo test --release                # 17 parity tests against the Python reference
 cargo run  --release -- selftest    # validate secp256k1
 cargo run  --release -- demo        # solve a tiny curve with Pollard's rho
 cargo run  --release -- bench 3     # group-op throughput (biguint path)
@@ -72,8 +72,18 @@ secp256k1 scalar multiplication k*G - biguint curve vs fp256 curve:
   speed-up      :        617.3x
 ```
 
-Still to do: add the negation map and batched inversion, use the fast curve in
-the rho walk, and multithread the distinguished-points search.
+A Pollard-rho step is one affine point addition. `walkbench` measures the walk
+rate on one core and shows what it implies for the full search:
+
+```text
+$ cargo run --release -- walkbench
+secp256k1 Pollard-rho walk (fixed-limb affine add):
+  walk rate     :        54713 steps/s  (one core, no batching)
+  for 2^128 steps on one core: 1.97e26 years
+```
+
+Still to do: add the negation map and batched inversion (the per-step inverse is
+the current bottleneck), and multithread the distinguished-points search.
 
 ## Layout
 
@@ -86,11 +96,11 @@ src/
   curve.rs    group law (affine) + Jacobian scalar mul + lift_x, mirrors curve.py
   params.rs   secp256k1 constants + K1 target; demo curve
   rho.rs      r-adding Pollard's rho (Floyd), mirrors pollard_rho.py
-  main.rs     CLI: selftest | demo | bench | fieldbench | curvebench
+  main.rs     CLI: selftest|demo|bench|fieldbench|curvebench|walkbench
 tests/
   reference.rs     7 tests (G on curve, 2G known-answer, n*G=O, rho solve, ...)
   fp256_parity.rs  6 tests: fixed-limb field equals biguint field
-  ec256_parity.rs  3 tests: fixed-limb curve equals biguint curve
+  ec256_parity.rs  4 tests: fixed-limb curve equals biguint curve
 ```
 
 ## Remaining work

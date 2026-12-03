@@ -6,7 +6,7 @@
   <a href="https://github.com/dinehcodes/project-nakamoto/actions/workflows/ci.yml"><img src="https://github.com/dinehcodes/project-nakamoto/actions/workflows/ci.yml/badge.svg"/></a>
   <img src="https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white"/>
   <img src="https://img.shields.io/badge/rust-stable-000000?logo=rust&logoColor=white"/>
-  <img src="https://img.shields.io/badge/tests-103%20py%20%2F%2016%20rust-3fb950"/>
+  <img src="https://img.shields.io/badge/tests-103%20py%20%2F%2017%20rust-3fb950"/>
   <img src="https://img.shields.io/badge/runtime%20deps-none-39d0d8"/>
   <img src="https://img.shields.io/badge/license-MIT-black"/>
 </p>
@@ -157,6 +157,12 @@ speed-up:
 | Scalar multiply k*G | ~14 /s | ~8.9k /s | ~617x |
 
 Reproduce with `cargo run --release -- fieldbench` and `curvebench`.
+
+A Pollard-rho step is one affine point addition. On the fixed-limb curve, one
+core sustains about 55,000 steps per second (`walkbench`). At that rate the
+`2^128` expected steps for secp256k1 take on the order of `10^26` years on a
+single core. Batched inversion and many cores lower the constant, not the
+exponent, which is why the result in the cost section holds.
 
 Numbers and reproduction steps are in [docs/benchmarks.md](docs/benchmarks.md).
 Every figure in the repository is generated from the code; the index is in

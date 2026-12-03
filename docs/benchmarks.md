@@ -87,6 +87,12 @@ big-integer reference, and measured with `fieldbench` and `curvebench`:
 | Scalar multiply `k*G` | ~14 /s | ~8,900 /s | ~617x |
 
 The field path uses pseudo-Mersenne reduction (`2^256 = 2^32 + 977 mod p`); the
-curve path is Jacobian scalar multiplication over that field. The remaining
-engineering (negation map, batched inversion, the fast curve inside the rho
-walk, multithreading) is tracked in [acceleration.md](acceleration.md).
+curve path is Jacobian scalar multiplication over that field.
+
+A Pollard-rho step is one affine point addition, which on this curve costs one
+field inversion. `walkbench` measures about 55,000 steps per second on one core.
+Against the `2^128` expected steps for secp256k1 that is on the order of `10^26`
+years on a single core. The per-step inversion is the current bottleneck;
+batched inversion (Montgomery's trick across parallel walks) removes it and
+leaves the walk field-multiply-bound. The remaining engineering is tracked in
+[acceleration.md](acceleration.md).

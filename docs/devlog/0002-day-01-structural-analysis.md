@@ -258,7 +258,15 @@ The fixed-limb field now drives the group law too. `ec256.rs` implements the
 secp256k1 Jacobian scalar multiplication over `fp256`, checked against the
 reference curve on random scalars, the 2G known-answer, and `n*G = O`. A full
 `k*G` measures about 617x faster than the big-integer curve (14 vs 8,900 scalar
-multiplications per second). The Rust suite is now 16 tests.
+multiplications per second).
+
+Affine point addition over the fixed-limb field was added next, since that is
+the operation a Pollard-rho step performs. `walkbench` measures about 55,000
+steps per second on one core. Against the 2^128 expected steps for secp256k1
+that is on the order of 10^26 years on a single core, which is the same cost
+conclusion reached in the feasibility notes, now anchored to a measured rate
+from the real engine. The per-step field inversion is the bottleneck; batched
+inversion is the next optimisation. The Rust suite is now 17 tests.
 
 ### Visuals
 

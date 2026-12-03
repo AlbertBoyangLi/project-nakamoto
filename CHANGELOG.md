@@ -3,6 +3,16 @@
 All notable changes to Project Nakamoto are recorded here. The format is
 loosely based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.3.4] - 2026-12-03 - Rho walk over the fixed-limb curve
+
+### Added
+- `ec256::add_affine`: affine point addition over the fixed-limb field, the
+  operation a Pollard-rho step performs. Parity-tested against the reference
+  curve (Rust suite now 17 tests).
+- `walkbench` CLI: measures the single-core rho walk rate (about 55,000 steps/s)
+  and what it implies for the 2^128 expected steps on secp256k1.
+- README and benchmarks: the walk rate and its feasibility consequence.
+
 ## [0.3.3] - 2026-12-03 - Fast curve, more README tables
 
 ### Added

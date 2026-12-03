@@ -32,6 +32,23 @@ fn n_times_g_is_identity() {
 }
 
 #[test]
+fn affine_addition_matches_reference() {
+    let (gx, gy) = ec256::generator();
+    let g = (gx, gy);
+    // G + G via add_affine equals 2G
+    let two_g = ec256::add_affine(Some(g), &g).unwrap();
+    assert_eq!(two_g, ec256::scalar_mul(&[2, 0, 0, 0], &gx, &gy).unwrap());
+    // 2G + G equals 3G
+    let three_g = ec256::add_affine(Some(two_g), &g).unwrap();
+    assert_eq!(three_g, ec256::scalar_mul(&[3, 0, 0, 0], &gx, &gy).unwrap());
+    // identity behaviour
+    assert_eq!(ec256::add_affine(None, &g), Some(g));
+    // G + (-G) = identity
+    let neg_g = (gx, fp256::sub(&[0, 0, 0, 0], &gy));
+    assert!(ec256::add_affine(Some(g), &neg_g).is_none());
+}
+
+#[test]
 fn matches_reference_curve_on_random_scalars() {
     let (gx, gy) = ec256::generator();
     // Deterministic pseudo-random scalars.

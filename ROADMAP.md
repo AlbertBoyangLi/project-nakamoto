@@ -11,7 +11,7 @@ detail lives in [`docs/devlog/`](docs/devlog/).
 |---|---|---|---|
 | 0 | Foundation | done | dependency-free core, 4 attacks, cost model, tests |
 | 1 | Structure + scaling engine | done | weak-family screen, vOW engine, ECM, point counting, both curves validated |
-| 2 | Compiled core | in progress (~50%) | `nakamoto-core` Rust: 16 tests green; fixed-limb field 845x, scalar mult 617x |
+| 2 | Compiled core | in progress (~50%) | `nakamoto-core` Rust: 17 tests green; field 845x, scalar mult 617x, walk 55k/s |
 | 3 | Audit + final report | not started | SEA point-count of qsecp1024k1; security statement |
 
 ## Timeline
@@ -63,7 +63,9 @@ gantt
 - [x] CI: `cargo fmt --check`, `clippy -D warnings`, parity tests
 - [x] secp256k1 group law over `fp256` (`ec256.rs`): scalar multiplication 617x
       faster than the reference, parity-tested
-- [ ] Use the fast curve inside the rho walk
+- [x] Affine point addition over `fp256` and a walk-rate benchmark
+      (`walkbench`): about 55k rho steps/s on one core
+- [ ] Batched inversion to remove the per-step inverse from the walk
 - [ ] `[u64; 16]` field + Montgomery fallback for qsecp1024k1
 - [ ] Negation map + batched inversion in the compiled walk
 - [ ] `nakamoto-dp` - networked distinguished-point server with checkpointing

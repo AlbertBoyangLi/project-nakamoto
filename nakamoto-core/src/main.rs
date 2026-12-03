@@ -39,9 +39,18 @@ fn main() {
                 .unwrap_or(1.5);
             curvebench(secs);
         }
+        "walkbench" => {
+            let secs = args
+                .get(2)
+                .and_then(|s| s.parse::<f64>().ok())
+                .unwrap_or(1.5);
+            walkbench(secs);
+        }
         other => {
             eprintln!("unknown command: {other}");
-            eprintln!("usage: nakamoto-core [selftest|demo|bench|fieldbench|curvebench SECS]");
+            eprintln!(
+                "usage: nakamoto-core [selftest|demo|bench|fieldbench|curvebench|walkbench SECS]"
+            );
             std::process::exit(2);
         }
     }
@@ -176,4 +185,46 @@ fn curvebench(secs: f64) {
     println!("  biguint curve : {r1:>12.0} scalar-mul/s");
     println!("  fp256   curve : {r2:>12.0} scalar-mul/s");
     println!("  speed-up      : {:>11.1}x", r2 / r1);
+}
+
+fn walkbench(secs: f64) {
+    // A Pollard-rho step is one affine point addition. Measure how many the
+    // fixed-limb curve sustains on a single core, then show what that rate
+    // implies for the 2^128 expected steps on secp256k1.
+    let (gx, gy) = ec256::generator();
+
+    // 32 precomputed step points (k_i * G), as in an r-adding walk.
+    let mut steps: Vec<(ec256::Fe, ec256::Fe)> = Vec::with_capacity(32);
+    let mut s = 0x243f_6a88_85a3_08d3u64;
+    for _ in 0..32 {
+        s = s.wrapping_mul(6364136223846793005).wrapping_add(1);
+        let k = [s, s ^ 0x9e37, s.rotate_left(13), s >> 7];
+        steps.push(ec256::scalar_mul(&k, &gx, &gy).unwrap());
+    }
+
+    let mut x = Some((gx, gy));
+    let mut count = 0u64;
+    let t0 = Instant::now();
+    while t0.elapsed().as_secs_f64() < secs {
+        for _ in 0..1000 {
+            let idx = (x.map(|(xx, _)| xx[0]).unwrap_or(0) % 32) as usize;
+            x = ec256::add_affine(x, &steps[idx]);
+            if x.is_none() {
+                x = Some((gx, gy));
+            }
+        }
+        count += 1000;
+    }
+    std::hint::black_box(x);
+    let rate = count as f64 / t0.elapsed().as_secs_f64();
+
+    // 2^128 expected steps / rate, in years.
+    let steps_128 = 2f64.powi(128);
+    let seconds = steps_128 / rate;
+    let years = seconds / (365.25 * 24.0 * 3600.0);
+
+    println!("secp256k1 Pollard-rho walk (fixed-limb affine add):");
+    println!("  walk rate     : {rate:>12.0} steps/s  (one core, no batching)");
+    println!("  for 2^128 steps on one core: {years:.2e} years");
+    println!("  (batched inversion and many cores cut the constant, not the exponent.)");
 }
