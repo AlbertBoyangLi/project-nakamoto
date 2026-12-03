@@ -29,12 +29,15 @@ quantum-era, larger-margin analogue of secp256k1.
 
 The full parameters are stored in [`data/qsecp1024k1.json`](../data/qsecp1024k1.json).
 
-> ⚠️ **Transcription status.** The 1024-bit parameters in this repository were
-> read from the published challenge image and are flagged
-> `source_verified: false`. Re-keying them from the authoritative source and
-> making `scripts/verify_points.py --check-order` pass is milestone 0 of the
-> project (see the dev log). Do not trust any result on this curve until that
-> check is green.
+> ✅ **Transcription status (updated).** The 1024-bit parameters were read from
+> the published challenge image. The generator's `Gy` was initially truncated
+> by one nibble; it was recovered by lifting the (correct) `Gx` through the
+> curve equation and **validated by `n·G = O`** — the first full 1024-bit
+> scalar multiplication in the project. `verify_points.py qsecp1024k1
+> --check-order` now passes. One caveat remains: the equation fixes `Gy` only
+> up to sign, so the even-`y` root is used; the exact published sign should be
+> reconciled with the source (it merely flips `d ↔ n−d`). See dev log 0002 and
+> `scripts/recover_generator.py`.
 
 ## What "solving" means
 

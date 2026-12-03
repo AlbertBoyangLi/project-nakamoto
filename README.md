@@ -172,10 +172,11 @@ including the distinguished-points engine — against known discrete logs.
 - [x] **Phase 0** — correct dependency-free core, validators, cost model, tests
 - [x] **Phase 1 (in progress)** — structural screening + scaling engine
       shipped. secp256k1 confirmed structurally clean (prime order, not
-      anomalous/supersingular, huge embedding degree). qsecp1024k1 narrowed to
-      an isolated `G` transcription error (`p`, `b`, `n`, `Q` all validate).
-      van Oorschot–Wiener distinguished-points engine solves real instances;
-      `√n` cost law confirmed by benchmark
+      anomalous/supersingular, huge embedding degree). qsecp1024k1 generator
+      repaired by lifting `Gx` and validated by the first 1024-bit `n·G = O`;
+      it too screens clean (`2^512` work). van Oorschot–Wiener
+      distinguished-points engine solves real instances; `√n` cost law
+      confirmed by benchmark
 - [ ] **Phase 2** — compiled Pollard's-rho core; parallel distinguished-points
       search; GPU inner loop (only if Phase 1 finds structure)
 - [ ] **Phase 3** — reproducible final report and security statement per curve

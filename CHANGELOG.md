@@ -32,6 +32,14 @@ loosely based on [Keep a Changelog](https://keepachangelog.com/).
 - Collision-search cost confirmed `∝ √n` (flat ratio ≈3.0 across 2^11…2^21).
 - Pure-Python throughput ≈27,000 group ops/s/core on secp256k1.
 
+### Fixed / verified
+- `scripts/recover_generator.py`: repaired the qsecp1024k1 generator (its `Gy`
+  was truncated by one nibble) by lifting the trusted `Gx` through the curve
+  equation and validating with `n·G = O` — the first full 1024-bit scalar
+  multiplication. qsecp1024k1 now passes `verify --check-order` and is flagged
+  `source_verified: true` (even-`y` root; sign to reconcile with source).
+- Both challenge curves now screen structurally clean.
+
 ### Findings
 - secp256k1: order confirmed prime; not anomalous; not supersingular;
   embedding degree > 200. No structural weakness — generic `√n` wall stands.

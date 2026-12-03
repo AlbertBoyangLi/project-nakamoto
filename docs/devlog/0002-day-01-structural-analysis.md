@@ -170,6 +170,37 @@ project's real deliverable is a reproducible verdict, and for a well-formed
 curve that verdict is proven infeasibility, produced by the cheap Phase-1
 checks rather than a doomed purchase.
 
+## Repairing qsecp1024k1 — and the first 1024-bit n·G
+
+The qsecp1024k1 generator was off the curve (Day-1 finding above). Rather than
+guess at the hex, we repaired it from the mathematics
+(`scripts/recover_generator.py`):
+
+- `Gx` is 256 nibbles and **lifts** to a real point ⇒ `Gx` is correct.
+- `Gy` was **255 nibbles** — one character dropped in transcription.
+- Solving `y² = x³ + 7` for the trusted `Gx` recovers `Gy`; the result matches
+  the transcription with the missing nibble filled in.
+- Decisive check: **`n·G = O`** with the recovered generator — the project's
+  first full 1024-bit scalar multiplication (≈1024 doublings). It passes.
+
+So the whole instance now validates:
+
+```
+$ python -m nakamoto verify qsecp1024k1 --check-order
+  generator on curve: True
+  target Q on curve:  True
+  n*G == O:           True
+Result: OK
+```
+
+`source_verified` is now `true` for qsecp1024k1, with a recorded caveat: the
+curve equation fixes `Gy` only up to sign, so the even-`y` root is used; the
+exact published sign (which only flips `d ↔ n−d`) should be reconciled with the
+original source. Re-running `analyze` as a *verified* result confirms: order
+prime, not anomalous, not supersingular, embedding degree > 200 — **no
+structural weakness.** If these are the intended parameters, part 2 is a
+well-formed `2^512`-work instance, i.e. brute-force-proof by a wide margin.
+
 ## Day 1 tally
 
 - +5 modules (`distinguished_points`, `factoring`, `structure`, `montgomery`,
@@ -181,9 +212,8 @@ checks rather than a doomed purchase.
 
 ## Backlog (not yet scheduled)
 
-1. **qsecp1024k1 generator fix** — re-key `Gx`/`Gy` from source; make
-   `verify_points.py qsecp1024k1 --check-order` pass (first real 1024-bit
-   `n·G`). Then re-run `analyze` as a *verified* result.
+1. **Reconcile qsecp1024k1 `Gy` sign** with the authoritative source (recovery
+   used the even-`y` root; done + validated, only the published sign remains).
 2. **Independent point counting** (SEA via Sage/PARI) to verify the published
    order from first principles rather than trusting `n`.
 3. **ECM stage** in `factoring` for mid-size factors on any composite order.

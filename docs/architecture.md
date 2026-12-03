@@ -79,7 +79,9 @@ flowchart TD
 
 For **secp256k1** the path today is `A → B(yes) → C → … → G → H(no) → I`:
 structurally clean, generic-only, out of budget — a defensible infeasibility
-result. For **qsecp1024k1** we are still at the `B` gate (generator transcription).
+result. **qsecp1024k1** now clears the `B` gate too (generator recovered by
+lifting `Gx`, validated by `n·G = O`) and follows the same path to `I` with
+`2^512` work.
 
 ## Distinguished-points parallel search
 

@@ -59,3 +59,13 @@ def test_secp256k1_parameters_consistent():
     assert c.curve.is_on_curve(c.target.Q)
     # Full order check: n*G must be the identity on the real curve.
     assert c.curve.multiply(c.curve.n, c.curve.G).is_infinity
+
+
+def test_qsecp1024k1_validates_after_generator_recovery():
+    # Gy was recovered by lifting Gx (scripts/recover_generator.py); the whole
+    # 1024-bit instance must now be internally consistent.
+    c = load("qsecp1024k1")
+    assert c.curve.is_on_curve(c.curve.G), "recovered generator must lie on curve"
+    assert c.curve.is_on_curve(c.target.Q)
+    # First real 1024-bit scalar multiplication: n*G == O.
+    assert c.curve.multiply(c.curve.n, c.curve.G).is_infinity
