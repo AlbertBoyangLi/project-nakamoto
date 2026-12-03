@@ -14,20 +14,20 @@ work is `≈ √n` group operations, so the **field size** sets the difficulty.
 | ECC2-109 (binary) | 109-bit | ~2^54 | distributed Pollard-rho + distinguished points | 2004 |
 | Certicom ECCp-109 (prime) | 109-bit | ~2^54 | distributed CPU | 2002 |
 | **Prime-field record** | **112-bit** | **~2^56** | cluster of 200+ PlayStation 3 consoles, ~3.5 months | 2009 |
-| sect113r2 (binary) | 113-bit | ~2^56 | multi-FPGA (10× Kintex-7 boards) | 2016 |
+| sect113r2 (binary) | 113-bit | ~2^56 | multi-FPGA (10x Kintex-7 boards) | 2016 |
 
 The 2009 prime-field record (Bos, Kaihara, Kleinjung, Lenstra, Montgomery)
 remains the reference point: the published effort was comparable to about a
 dozen full 56-bit DES key searches. Public prime-field records cluster at
-**112–113 bits**; nothing larger has been completed classically.
+**112-113 bits**; nothing larger has been completed classically.
 
 > Sources: Bos et al., "112-bit prime ECDLP solved" (metzdowd cryptography
 > list, 2009); Bernstein et al., "Faster elliptic-curve discrete logarithms on
 > FPGAs" (2016); survey arXiv:2508.14011, which notes prime-field records
-> cluster near 112–113 bits.
+> cluster near 112-113 bits.
 
 **Both challenge curves sit far above this line:** secp256k1 needs `2^128`
-work (72 bits - a factor of ~4.7×10²¹ - beyond the 112-bit record), and
+work (72 bits - a factor of ~4.7x10²¹ - beyond the 112-bit record), and
 qsecp1024k1 needs `2^512`.
 
 ## 2. What it would cost to actually run the generic attack
@@ -38,12 +38,12 @@ curve-ops/s at ~$0.40/GPU-hour spot):
 | Target | Work `√n` | GPU-years | Rough $ at spot | Verdict |
 |---|---|---|---|---|
 | 112-bit record | 2^56 | ~3 | ~$10⁴ | a lab can do it |
-| **secp256k1** | **2^128** | **~1.3×10²²** | **~$4.7×10²⁵** | impossible |
+| **secp256k1** | **2^128** | **~1.3x10²²** | **~$4.7x10²⁵** | impossible |
 | **qsecp1024k1** | **2^512** | ~10¹³⁸ | ~10¹⁴¹ | beyond physics |
 
 For scale: finishing secp256k1 in one year would require ~**10²²** GPUs; the
 world has on the order of `10⁹` high-end GPUs, and annual global GDP is
-~`$1.1×10¹⁴`. Even setting money aside, the **Landauer limit** (minimum energy
+~`$1.1x10¹⁴`. Even setting money aside, the **Landauer limit** (minimum energy
 to flip a bit) puts `2^256`-scale computation beyond the galaxy's energy
 budget. No engineering roadmap closes this; only a structural weakness (which
 Phase 1 screens for) or a large fault-tolerant quantum computer (out of scope
@@ -74,11 +74,11 @@ benchmarking up to record-adjacent sizes - is modest and mostly open-source.
 
 | Item | Spec | Est. cost | Phase |
 |---|---|---|---|
-| Dev workstation | 16-core CPU, 64 GB RAM, 1× RTX 4090 | ~$3,000 one-time | 1–2 |
-| Cloud CPU burst | point-counting / large practice curves | ~$50–200/mo | 1 |
-| Cloud GPU dev | kernel development & profiling (A100/H100 spot) | ~$200–800/mo | 2 |
-| FPGA dev board (optional) | Xilinx Alveo U55C / KC705-class | ~$2,000–8,000 | 2–3 |
-| Storage | distinguished-point store for mid-size runs | ~$20–100/mo | 2 |
+| Dev workstation | 16-core CPU, 64 GB RAM, 1x RTX 4090 | ~$3,000 one-time | 1-2 |
+| Cloud CPU burst | point-counting / large practice curves | ~$50-200/mo | 1 |
+| Cloud GPU dev | kernel development & profiling (A100/H100 spot) | ~$200-800/mo | 2 |
+| FPGA dev board (optional) | Xilinx Alveo U55C / KC705-class | ~$2,000-8,000 | 2-3 |
+| Storage | distinguished-point store for mid-size runs | ~$20-100/mo | 2 |
 
 ### People / time (the real cost of Phase 2)
 
@@ -86,10 +86,10 @@ The engine is where effort concentrates. Indicative, not a commitment:
 
 | Workstream | Skill | Effort |
 |---|---|---|
-| `nakamoto-core` (Rust rho + Montgomery) | systems/crypto eng. | ~1–2 months |
-| `nakamoto-gpu` (CUDA walk kernels) | GPU eng. | ~1–3 months |
-| `nakamoto-dp` (DP server + negation map) | distributed systems | ~1–2 months |
-| `nakamoto-orchestrator` (fleet scheduling) | infra | ~2–4 weeks |
+| `nakamoto-core` (Rust rho + Montgomery) | systems/crypto eng. | ~1-2 months |
+| `nakamoto-gpu` (CUDA walk kernels) | GPU eng. | ~1-3 months |
+| `nakamoto-dp` (DP server + negation map) | distributed systems | ~1-2 months |
+| `nakamoto-orchestrator` (fleet scheduling) | infra | ~2-4 weeks |
 
 A realistic Phase-1→early-Phase-2 cash budget is **low thousands of dollars**
 (hardware + a few months of cloud). A full record-adjacent attempt (pushing a

@@ -21,7 +21,7 @@ python scripts/estimate_all.py
 | A 128-core server | ~10⁷ op/s/core | ~10²¹ years |
 | A hypothetical 1,000,000-GPU swarm | ~10⁹ op/s each | **~10¹⁵ years** |
 
-For scale, the universe is about 1.4×10¹⁰ years old. Even the fantasy
+For scale, the universe is about 1.4x10¹⁰ years old. Even the fantasy
 million-GPU swarm overshoots it by roughly five million times. No amount of
 ordinary engineering closes a gap like this; the `√n` lower bound in the
 generic group model says there is no clever classical trick hiding in the

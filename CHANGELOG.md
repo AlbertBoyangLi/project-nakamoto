@@ -7,12 +7,12 @@ loosely based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Added
 - `nakamoto-core/src/fp256.rs`: fixed-limb `[u64; 4]` secp256k1 field with
-  pseudo-Mersenne reduction. **65.3M mul/s vs 77k/s biguint = 845× faster**,
+  pseudo-Mersenne reduction. **65.3M mul/s vs 77k/s biguint = 845x faster**,
   validated by 6 parity tests (`tests/fp256_parity.rs`). New `fieldbench` CLI.
   Rust suite now **13 tests**.
 - `scripts/animate_bsgs.py` → `docs/img/bsgs.gif`: baby-step giant-step
   meet-in-the-middle animation (from real points).
-- Pohlig–Hellman CRT diagram (Mermaid) in `docs/mathematics.md`.
+- Pohlig-Hellman CRT diagram (Mermaid) in `docs/mathematics.md`.
 - CI: dedicated Rust job (`cargo fmt --check`, `clippy -D warnings`, parity
   tests, `fieldbench`); Python job adds `count`.
 - `Makefile` (test / verify / analyze / bench / rust-test / visuals) and
@@ -53,7 +53,7 @@ loosely based on [Keep a Changelog](https://keepachangelog.com/).
   with a shared step table and on-disk checkpointing.
 - `nakamoto/analysis/ecm.py`: Lenstra's elliptic-curve factorization, wired
   into `factorize` as the medium-factor stage.
-- `nakamoto/analysis/point_counting.py`: Shanks–Mestre independent `#E` count
+- `nakamoto/analysis/point_counting.py`: Shanks-Mestre independent `#E` count
   (cross-checked vs. naive count and every practice order; refuses >50-bit
   fields and points to SEA).
 - `scripts/recover_generator.py`: lift-based generator repair (used on
@@ -74,12 +74,12 @@ loosely based on [Keep a Changelog](https://keepachangelog.com/).
 ## [0.2.0] - 2026-12-03 - Phase 1: Structural analysis + scaling engine
 
 ### Added
-- `nakamoto/analysis/factoring.py`: Miller–Rabin primality, trial division,
+- `nakamoto/analysis/factoring.py`: Miller-Rabin primality, trial division,
   Brent's rho, Pollard `p−1`, and a budgeted `factorize` driver.
 - `nakamoto/analysis/structure.py`: trace of Frobenius, Hasse check, order
   primality/factorization, and anomalous / supersingular / embedding-degree
   screening with a single `analyze()` verdict.
-- `nakamoto/attacks/distinguished_points.py`: van Oorschot–Wiener parallel
+- `nakamoto/attacks/distinguished_points.py`: van Oorschot-Wiener parallel
   collision search (distinguished points) - a correct single-process engine
   that recovers real logs.
 - `nakamoto/ec/montgomery.py`: Montgomery-reduction reference, test-locked to
@@ -118,18 +118,18 @@ loosely based on [Keep a Changelog](https://keepachangelog.com/).
 ## [0.1.0] - 2026-12-03 - Phase 0: Foundation
 
 ### Added
-- Dependency-free finite-field arithmetic (`F_p` inverse, Tonelli–Shanks
+- Dependency-free finite-field arithmetic (`F_p` inverse, Tonelli-Shanks
   square roots).
 - Short-Weierstrass elliptic-curve group law and scalar multiplication.
 - Challenge parameters as JSON data (`data/secp256k1.json`,
   `data/qsecp1024k1.json`).
-- Generic ECDLP attacks: baby-step giant-step, Pollard's rho, Pohlig–Hellman.
+- Generic ECDLP attacks: baby-step giant-step, Pollard's rho, Pohlig-Hellman.
 - Feasibility / cost model (`nakamoto.analysis`).
 - CLI: `list`, `verify`, `estimate`, `solve` (`python -m nakamoto`).
 - Standalone validators (`scripts/verify_points.py`, `scripts/estimate_all.py`).
 - Documentation: challenge statement, mathematics, approach, feasibility, and
   the first dev-log entry.
-- GitHub Actions CI across Python 3.11–3.13; 38-test suite.
+- GitHub Actions CI across Python 3.11-3.13; 38-test suite.
 
 ### Verified
 - secp256k1: generator on curve, target `Q` on curve, and `n·G = O`.

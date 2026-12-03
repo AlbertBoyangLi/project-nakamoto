@@ -36,7 +36,7 @@ All arithmetic is modulo `p`; division is multiplication by a modular
 inverse. This is exactly what [`nakamoto/ec/curve.py`](../nakamoto/ec/curve.py)
 implements, and [`nakamoto/ec/field.py`](../nakamoto/ec/field.py) provides the
 field operations (inverse via extended Euclid, square roots via
-Tonelli–Shanks).
+Tonelli-Shanks).
 
 ## Scalar multiplication and the one-way assumption
 
@@ -62,7 +62,7 @@ about `√n` operations, where `n = ord(G)`:
 | Brute force | `O(n)` | `O(1)` | hopeless |
 | Baby-step giant-step | `O(√n)` | `O(√n)` | memory kills it at scale |
 | Pollard's rho | `O(√n)` | `O(1)` | the practical record-setter |
-| Pohlig–Hellman | `O(√(largest prime factor of n))` | - | needs composite/smooth `n` |
+| Pohlig-Hellman | `O(√(largest prime factor of n))` | - | needs composite/smooth `n` |
 
 **Baby-step giant-step** makes the `√n` cost concrete by meeting in the middle
 - writing `d = i·m + j` and matching a table of baby steps `j·P` against the
@@ -70,7 +70,7 @@ giant steps `Q − i·(mP)`:
 
 ![baby-step giant-step](img/bsgs.gif)
 
-**Pohlig–Hellman** is why the *group order* matters, not just its size: if
+**Pohlig-Hellman** is why the *group order* matters, not just its size: if
 `n = p₁^{e₁} · p₂^{e₂} · …`, the discrete log splits into independent sub-logs
 and recombines by the Chinese Remainder Theorem, so the real cost is set by the
 *largest* prime factor of `n`:
@@ -90,7 +90,7 @@ flowchart TD
     style E fill:#193d2a,stroke:#3fb950,color:#eaeaea
 ```
 
-For a secure curve `n` is prime, so Pohlig–Hellman gives nothing - which is
+For a secure curve `n` is prime, so Pohlig-Hellman gives nothing - which is
 exactly why Project Nakamoto *factors the order first* (see
 [`structure.py`](../nakamoto/analysis/structure.py)).
 
@@ -98,7 +98,7 @@ The `√n` barrier is not a gap waiting to be closed by cleverer engineering;
 Shoup proved an `Ω(√p)` lower bound for discrete log in the generic group
 model. Beating it requires either (a) structure specific to the curve (a
 small or smooth order, an anomalous or supersingular curve, a vulnerable
-embedding degree for MOV/Frey–Rück, etc.), or (b) a different model of
+embedding degree for MOV/Frey-Rück, etc.), or (b) a different model of
 computation entirely - a large fault-tolerant quantum computer running
 Shor's algorithm, which is out of scope for a *classical* challenge.
 
@@ -109,7 +109,7 @@ depends on the curve *not* being generic. So the first real work is not to
 start a hopeless `2¹²⁸` search, but to **look for structure**:
 
 1. **Order factorization.** If `n` is composite with small factors,
-   Pohlig–Hellman shreds the problem. secp256k1's order is prime, so this is
+   Pohlig-Hellman shreds the problem. secp256k1's order is prime, so this is
    closed there - but for the synthetic `qsecp1024k1` it is the single most
    important thing to verify. A smooth or composite order is essentially the
    only way the 1024-bit instance is solvable by classical means.

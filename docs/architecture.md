@@ -23,7 +23,7 @@ flowchart LR
 
     subgraph analysis["nakamoto.analysis"]
         FE["feasibility.py - cost model"]
-        FA["factoring.py - Miller–Rabin, rho, p−1"]
+        FA["factoring.py - Miller-Rabin, rho, p−1"]
         ST["structure.py - weak-family screen"]
     end
 
@@ -66,11 +66,11 @@ flowchart TD
     B1 --> A
     B -- yes --> C["Structural screen\n(analyze)"]
     C --> D{"Order composite\nor smooth?"}
-    D -- yes --> D1["Pohlig–Hellman\n→ small-subgroup logs"] --> WIN["Recover d"]
+    D -- yes --> D1["Pohlig-Hellman\n→ small-subgroup logs"] --> WIN["Recover d"]
     D -- no --> E{"Anomalous?\n#E = p"}
     E -- yes --> E1["Smart / SSSA attack\n(polynomial time)"] --> WIN
     E -- no --> F{"Supersingular or\nsmall embedding k?"}
-    F -- yes --> F1["MOV / Frey–Rück\n→ finite-field DLP"] --> WIN
+    F -- yes --> F1["MOV / Frey-Rück\n→ finite-field DLP"] --> WIN
     F -- no --> G["Generic search only\n(rho / distinguished points)"]
     G --> H{"√n within budget?\n(feasibility)"}
     H -- yes --> H1["Scale vOW engine\nacross workers"] --> WIN
@@ -85,7 +85,7 @@ lifting `Gx`, validated by `n·G = O`) and follows the same path to `I` with
 
 ## Distinguished-points parallel search
 
-How the van Oorschot–Wiener engine (implemented in
+How the van Oorschot-Wiener engine (implemented in
 `distinguished_points.py`) distributes a collision search with near-linear
 speed-up and negligible communication:
 

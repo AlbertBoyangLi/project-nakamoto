@@ -7,18 +7,18 @@
 
 Stand up a correct, dependency-free toolkit so that every later claim is
 reproducible: curve arithmetic, parameter loading, the three generic ECDLP
-attacks, a validator, and an honest cost model.
+attacks, a validator, and a cost model.
 
 ## What landed
 
 - **Field & curve math** (`nakamoto/ec/`): `F_p` arithmetic with modular
-  inverse and Tonelli–Shanks square roots; short-Weierstrass group law in
+  inverse and Tonelli-Shanks square roots; short-Weierstrass group law in
   affine coordinates; scalar multiplication by double-and-add.
 - **Parameters as data** (`data/*.json`): secp256k1 with canonical SEC2
   constants plus the challenge target `Q`; qsecp1024k1 transcribed from the
   challenge image.
 - **Attacks** (`nakamoto/attacks/`): baby-step giant-step, Pollard's rho,
-  Pohlig–Hellman. All proven against known answers on small curves.
+  Pohlig-Hellman. All proven against known answers on small curves.
 - **Analysis** (`nakamoto/analysis/`): Pollard-rho cost model and a
   human-readable feasibility report.
 - **CLI + scripts**: `python -m nakamoto {list,verify,estimate,solve}` and
@@ -50,7 +50,7 @@ Root cause: restarts reused the *same* walk partition (a hard-coded seed), so
 a degenerate collision could never be escaped. Fixed by seeding the partition
 per restart attempt. All 18 secrets on the demo curve now recover cleanly.
 
-## Honest status
+## Status
 
 - secp256k1: generic classical attack is confirmed infeasible by the cost
   model; no structure sought yet.

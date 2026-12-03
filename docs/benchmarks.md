@@ -54,7 +54,7 @@ Single core, 256-bit field, measured by `bench_field.py`:
 | Effective rho step rate | **~27,000 ops/s** |
 
 This is the baseline the whole project improves on. It also sets an honest
-anchor for the feasibility numbers: at ~2.7×10⁴ steps/s, the `2¹²⁸` expected
+anchor for the feasibility numbers: at ~2.7x10⁴ steps/s, the `2¹²⁸` expected
 rho cost for secp256k1 is ~10²⁶ years on this core - see
 [`feasibility.md`](feasibility.md).
 
@@ -66,10 +66,10 @@ and the expected multipliers, are tracked in
 
 | Tier | Implementation | Target step rate/core-or-device | Speed-up vs. Python |
 |---|---|---|---|
-| T0 | pure Python (this repo) | ~2.7×10⁴ /s | 1× |
-| T1 | Rust + GMP (`nakamoto-core`) | ~1–5×10⁶ /s | ~40–180× |
-| T2 | Rust + Montgomery, no heap | ~1–3×10⁷ /s | ~400–1100× |
-| T3 | CUDA batch (`nakamoto-gpu`) | ~1–5×10⁹ /s/GPU | ~10⁵× |
+| T0 | pure Python (this repo) | ~2.7x10⁴ /s | 1x |
+| T1 | Rust + GMP (`nakamoto-core`) | ~1-5x10⁶ /s | ~40-180x |
+| T2 | Rust + Montgomery, no heap | ~1-3x10⁷ /s | ~400-1100x |
+| T3 | CUDA batch (`nakamoto-gpu`) | ~1-5x10⁹ /s/GPU | ~10⁵x |
 
 Every tier is validated against this Python oracle before its numbers are
 trusted - a faster engine that disagrees with the reference on one curve is a

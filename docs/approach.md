@@ -26,7 +26,7 @@ scale the one attack that scales. Every step is reproducible and logged.
 - [x] Load challenge parameters from `data/*.json`.
 - [x] Validate secp256k1: `G` on curve, `Q` on curve, `n·G = O`. **Green.**
 - [ ] Re-transcribe and validate the qsecp1024k1 parameters. **Open.**
-- [x] Generic attacks (BSGS, Pollard's rho, Pohlig–Hellman) proven on small
+- [x] Generic attacks (BSGS, Pollard's rho, Pohlig-Hellman) proven on small
       curves by the test suite.
 - [x] Feasibility model turning group size into wall-clock time.
 
@@ -34,9 +34,9 @@ scale the one attack that scales. Every step is reproducible and logged.
 The decisive, cheap phase.
 - Factor the group order `n` as far as feasible (trial division, Pollard
   `p−1`, Pollard rho for integers, ECM). Any large smooth or composite factor
-  changes everything via Pohlig–Hellman.
+  changes everything via Pohlig-Hellman.
 - Test for known curve pathologies: anomalous (`#E = p`), supersingular,
-  small embedding degree (MOV/Frey–Rück), small-discriminant CM.
+  small embedding degree (MOV/Frey-Rück), small-discriminant CM.
 - Sanity-check provenance: do the points really lie on the stated curves; is
   the stated order consistent with the curve (Hasse bound, `n·G = O`).
 
@@ -50,7 +50,7 @@ Only meaningful as an engineering and benchmarking exercise on secp256k1, and
 as the real method if a reduced subgroup appears on qsecp1024k1.
 - Port the Pollard's rho core from Python to a compiled implementation
   (C/Rust) over fast field arithmetic (Montgomery/Barrett reduction).
-- Add the **parallel distinguished-points** method of van Oorschot–Wiener:
+- Add the **parallel distinguished-points** method of van Oorschot-Wiener:
   independent walks report only "distinguished" points to a central store,
   giving near-linear speed-up across cores and machines with negligible
   communication.

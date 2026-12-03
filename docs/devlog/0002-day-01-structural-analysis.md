@@ -14,16 +14,16 @@ and run them.
 
 ## What landed
 
-- **`nakamoto/analysis/factoring.py`** - Miller–Rabin primality (deterministic
+- **`nakamoto/analysis/factoring.py`** - Miller-Rabin primality (deterministic
   small bases + random witnesses), trial division, Brent's rho, Pollard
   `p−1`, and a budgeted `factorize` driver.
 - **`nakamoto/analysis/structure.py`** - a full structural screen:
   - trace of Frobenius `t = p + 1 − #E`,
   - Hasse-bound consistency `|#E − (p+1)| ≤ 2√p`,
-  - order primality / factorization (Pohlig–Hellman lever),
+  - order primality / factorization (Pohlig-Hellman lever),
   - **anomalous** check (`#E = p` → Smart/SSSA, polynomial-time log),
-  - **supersingular** check (`t = 0` → MOV/Frey–Rück via embedding degree ≤ 2),
-  - **embedding degree** `k` = mult. order of `p` mod `n` (MOV/Frey–Rück).
+  - **supersingular** check (`t = 0` → MOV/Frey-Rück via embedding degree ≤ 2),
+  - **embedding degree** `k` = mult. order of `p` mod `n` (MOV/Frey-Rück).
 - **CLI**: `python -m nakamoto analyze <curve>`.
 - **Tests**: +10 cases (factoring + structure), suite now **48 green**,
   including a supersingular toy curve that the screen correctly flags weak.
@@ -41,9 +41,9 @@ $ python -m nakamoto analyze secp256k1
   VERDICT: no structural weakness found; the generic sqrt(n) barrier stands.
 ```
 
-The order is confirmed prime (Miller–Rabin), so Pohlig–Hellman gives nothing;
+The order is confirmed prime (Miller-Rabin), so Pohlig-Hellman gives nothing;
 the curve is neither anomalous nor supersingular; and `p` has no small
-multiplicative order mod `n`, so MOV/Frey–Rück is useless. This is a local,
+multiplicative order mod `n`, so MOV/Frey-Rück is useless. This is a local,
 code-backed confirmation of what the literature says: secp256k1 has no
 exploitable structure, and the `2¹²⁸` generic cost stands. **For the classical
 challenge, that is the answer for part 1 - infeasible, with evidence.**
@@ -82,7 +82,7 @@ So Day 1 turned "the 1024-bit params are unverified" into a precise work item:
 checks out. This is exactly the kind of narrowing that makes the difference
 between "we have a blob of hex" and "we have a validated instance."
 
-## Honest status
+## Status
 
 - **secp256k1:** structurally clean. No classical lever exists; the infeasible
   verdict from Phase 0 is now backed by explicit weak-family screening.
@@ -101,7 +101,7 @@ one the challenge intends.
 ## Scaling the attack: the distinguished-points engine
 
 Phase 0 shipped single-walk Pollard's rho, which parallelises poorly. Day 1
-adds the method that actually scales: **van Oorschot–Wiener parallel collision
+adds the method that actually scales: **van Oorschot-Wiener parallel collision
 search with distinguished points** (`nakamoto/attacks/distinguished_points.py`).
 
 Each logical worker runs a deterministic pseudo-random walk tracking
@@ -159,8 +159,8 @@ tiered plan - Montgomery, batched inversion, negation map, GPU/FPGA - is in
 
 ## Resources & budget
 
-The cost question is now documented honestly in [resources.md](../resources.md).
-In short: the public prime-field ECDLP record is **112–113 bit** (2009, a
+The cost question is documented in [resources.md](../resources.md).
+In short: the public prime-field ECDLP record is **112-113 bit** (2009, a
 200+ PS3 cluster, ~$10⁴ of compute). secp256k1 needs `2^128` work - a factor of
 ~10²¹ beyond that record, ~**$10²⁵** of GPU time, ~10²² GPUs to finish in a
 year against a world total of ~10⁹. qsecp1024k1 is beyond physics. The
@@ -219,11 +219,11 @@ code so the method is complete and tested end to end rather than sketched:
 - **`nakamoto/analysis/ecm.py`** - Lenstra's ECM, wired into `factorize` as the
   medium-factor stage. Finds ~30-bit factors in tens of ms; the general-purpose
   lever for any composite order a screen turns up.
-- **`nakamoto/analysis/point_counting.py`** - Shanks–Mestre BSGS point counting:
+- **`nakamoto/analysis/point_counting.py`** - Shanks-Mestre BSGS point counting:
   **independently** computes `#E` (no reliance on the published `n`), matching
   the naive count on small curves and every practice order, and handling 37-bit
   fields in <0.1 s. It correctly refuses secp256k1-sized fields and points to
-  SEA (Sage/PARI) - the honest boundary.
+  SEA (Sage/PARI).
 - **`nakamoto/attacks/dp_parallel.py`** - multiprocess distinguished-points
   runner with a shared step table and on-disk checkpointing: the first real
   step toward the distributed `nakamoto-dp` server, using multiple cores now.
@@ -249,10 +249,10 @@ optimisation is gated on these parity tests staying green.
 field as `[u64; 4]` limbs with pseudo-Mersenne reduction (`2²⁵⁶ ≡ 2³²+977`). It
 is validated bit-for-bit against the biguint reference by 6 parity tests
 (add/sub/mul/inv), and it is measured at **65.3M field multiplies/s vs 77k/s -
-845× faster** (`cargo run --release -- fieldbench`). The Rust suite is now 13
+845x faster** (`cargo run --release -- fieldbench`). The Rust suite is now 13
 tests; CI runs `cargo fmt --check`, `clippy -D warnings`, and the parity tests
-on every push. This is the whole Phase-2 method proven once: slow oracle, fast
-path, proof they agree, then speed.
+on every push. The approach for Phase 2 is set: keep the reference, build the
+fast path, and check that they agree before trusting it.
 
 ### Visuals
 
@@ -274,7 +274,7 @@ the project's own code or hand-written as animated SVG.
   scripts, +1 generator-recovery script, +4 docs, 1 chart.
 - Tests: **103 green** (was 38) - field/Montgomery/batch-inverse, encoding,
   factoring/ECM, point counting, structure, and every attack (rho,
-  negation-map, BSGS, Pohlig–Hellman, DP single- and multi-process).
+  negation-map, BSGS, Pohlig-Hellman, DP single- and multi-process).
 - Real solves on the challenge curve family at orders up to 2^21, across four
   solver backends; both challenge instances validated (secp256k1 and the
   repaired qsecp1024k1).
