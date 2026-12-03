@@ -22,6 +22,9 @@ loosely based on [Keep a Changelog](https://keepachangelog.com/).
 - CLI: `count`; `solve --method {rho,neg,dp,pdp}` with `--processes`.
 - 44 new tests (encoding, batch inverse, negation map, ECM, point counting,
   parallel DP, 1024-bit validation). Suite now at **103**.
+- Rich README: animated SVG banner, animated GIFs of the ρ-walk and the
+  distinguished-points search (`scripts/animate.py`), tech-stack logo badges,
+  feature grid, and an inline Mermaid pipeline.
 
 ### Verified
 - qsecp1024k1 generator repaired and validated by `n·G = O` (first 1024-bit
